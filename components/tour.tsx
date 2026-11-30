@@ -1,0 +1,298 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { tourCues, tourLines, type TourCue, type TourTarget } from "@/lib/tour";
+
+// The auto tour. While the book lies closed, a card asks the viewer's name and how they want to
+// read it: flip through themselves, or a three-minute walkthrough in Sarnavo's own (cloned) voice.
+// The walkthrough opens the book, turns the pages and moves a camera over each section in time
+// with the voiceover, with captions. Pages turn through the same arrow-key path a reader uses, so
+// every turn looks and behaves as usual. The camera wraps the whole book; the cards, captions and
+// controls sit outside it, so they never zoom.
+
+type Mode = "ask" | "manual" | "tour" | "done" | null;
+
+const press = (key: "ArrowRight" | "ArrowLeft") => window.dispatchEvent(new KeyboardEvent("keydown", { key }));
+const isPhone = () => window.matchMedia("(orientation: portrait)").matches;
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The front cover is up (the book lies closed on it, or it is swinging). */
+const frontCoverUp = () =>
+  !document.querySelector('[aria-label="Open the notebook"]')?.classList.contains("invisible");
+
+/** Where the book is open: spread and phone page. */
+function position() {
+  const el = document.querySelector<HTMLElement>("[data-current]");
+  return { spread: Number(el?.dataset.spread ?? 0), chunk: Number(el?.dataset.chunk ?? 0) };
+}
+const settled = () => document.querySelectorAll("[data-turning]").length === 0;
+
+export function Tour({ children }: { children: ReactNode }) {
+  const camera = useRef<HTMLDivElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const run = useRef(0);
+  const fired = useRef(new Set<number>());
+  const [mode, setMode] = useState<Mode>("ask");
+  const [name, setName] = useState("");
+  const [line, setLine] = useState(-1);
+  const [paused, setPaused] = useState(false);
+  const [hint, setHint] = useState(false);
+
+  // The card only belongs on the closed book: opening it by hand puts the card away.
+  useEffect(() => {
+    if (mode !== "ask") return;
+    const id = setInterval(() => {
+      if (!frontCoverUp()) setMode(null);
+    }, 400);
+    return () => clearInterval(id);
+  }, [mode]);
+
+  /** Move the camera so `s`, `x`, `y` map the book onto the screen (origin top left). */
+  function aim(s: number, x: number, y: number) {
+    const el = camera.current;
+    if (!el) return;
+    el.style.transition = `transform ${reducedMotion() ? 0.01 : 1.5}s cubic-bezier(0.65, 0, 0.35, 1)`;
+    el.style.transform = s === 1 && x === 0 && y === 0 ? "" : `translate(${x}px, ${y}px) scale(${s})`;
+  }
+
+  /** Frame part of the book: the camera's own transform is taken out of the measurement first. */
+  function frame(target: TourTarget) {
+    if (target === "wide") return aim(1, 0, 0);
+    const rects: DOMRect[] = [];
+    if (target === "cover") {
+      const cover = document.querySelector('[aria-label="Open the notebook"]');
+      if (cover) rects.push(cover.getBoundingClientRect());
+    } else {
+      const spread = document.querySelector(`[data-spread="${target.spread}"]`);
+      const parts = target.page
+        ? [spread?.querySelector(`.page-${target.page}`)]
+        : (target.chunks ?? []).map((i) => spread?.querySelector(`.chunk[data-i="${i}"]`));
+      for (const p of parts) if (p) rects.push(p.getBoundingClientRect());
+    }
+    if (!rects.length) return;
+    // Where the camera is right now, even mid-glide: its live transform, not the one it's heading to.
+    const live = camera.current ? new DOMMatrixReadOnly(getComputedStyle(camera.current).transform) : null;
+    const s0 = live?.a ?? 1;
+    const x0 = live?.e ?? 0;
+    const y0 = live?.f ?? 0;
+    const left = (Math.min(...rects.map((r) => r.left)) - x0) / s0;
+    const top = (Math.min(...rects.map((r) => r.top)) - y0) / s0;
+    const right = (Math.max(...rects.map((r) => r.right)) - x0) / s0;
+    const bottom = (Math.max(...rects.map((r) => r.bottom)) - y0) / s0;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight - 110; // the captions keep the bottom strip
+    const s = Math.min(Math.max(Math.min((vw - 96) / (right - left), (vh - 56) / (bottom - top)), 1), 2.3);
+    aim(s, vw / 2 - s * (left + right) / 2, vh / 2 - s * (top + bottom) / 2);
+  }
+
+  /** Open the book at the first section (the first sticky note opens it there). */
+  async function openAtStart(token: number) {
+    if (!frontCoverUp()) return;
+    document.querySelector<HTMLElement>("nav a.note-0")?.click();
+    for (let i = 0; i < 40 && run.current === token && frontCoverUp(); i++) await wait(100);
+    await wait(300);
+  }
+
+  /** Turn page by page to a spread (and, on phones, a page), waiting for each turn to land. */
+  async function goTo(token: number, spread: number, chunk = 0) {
+    for (let guard = 0; guard < 20 && run.current === token; guard++) {
+      const at = position();
+      const phone = isPhone();
+      if (at.spread === spread && (!phone || at.chunk === chunk)) return;
+      const ahead = at.spread < spread || (at.spread === spread && phone && at.chunk < chunk);
+      press(ahead ? "ArrowRight" : "ArrowLeft");
+      const before = `${at.spread}/${at.chunk}`;
+      for (let i = 0; i < 40 && run.current === token; i++) {
+        await wait(80);
+        const now = position();
+        if (`${now.spread}/${now.chunk}` !== before && settled()) break;
+      }
+      await wait(120);
+    }
+  }
+
+  async function play(cue: TourCue, token: number) {
+    const phone = isPhone();
+    if (cue.open) await openAtStart(token);
+    if (run.current !== token) return;
+    if (phone) {
+      if (cue.phone) await goTo(token, cue.phone.spread, cue.phone.chunk);
+      return;
+    }
+    const target = cue.zoom;
+    if (target && target !== "wide" && target !== "cover" && position().spread !== target.spread) {
+      aim(1, 0, 0);
+      await goTo(token, target.spread);
+      await wait(250);
+    }
+    if (run.current === token && target) frame(target);
+  }
+
+  // Keep captions and cues in step with the voiceover.
+  useEffect(() => {
+    if (mode !== "tour") return;
+    const token = run.current;
+    let raf = 0;
+    const tick = () => {
+      const t = audio.current?.currentTime ?? 0;
+      let now = -1;
+      for (let i = 0; i < tourLines.length; i++) if (t >= tourLines[i].start - 0.05) now = i;
+      setLine(now);
+      for (let i = 0; i < tourCues.length; i++) {
+        const cue = tourCues[i];
+        if (!fired.current.has(i) && now >= cue.line) {
+          fired.current.add(i);
+          void play(cue, token);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // play() and frame() read refs only; the loop restarts with each new run.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  // Esc leaves the tour, Space pauses it.
+  useEffect(() => {
+    if (mode !== "tour") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.isTrusted) return;
+      if (e.key === "Escape") stop("done");
+      if (e.key === " ") {
+        e.preventDefault();
+        togglePause();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  function start(choice: "manual" | "tour", e?: { preventDefault(): void }) {
+    e?.preventDefault();
+    run.current++;
+    if (choice === "manual") {
+      setMode("manual");
+      press("ArrowRight");
+      setHint(true);
+      setTimeout(() => setHint(false), 7000);
+      return;
+    }
+    fired.current = new Set();
+    setLine(-1);
+    setPaused(false);
+    setMode("tour");
+    const a = audio.current;
+    if (a) {
+      a.currentTime = 0;
+      void a.play();
+    }
+  }
+
+  function stop(next: Mode) {
+    run.current++;
+    audio.current?.pause();
+    aim(1, 0, 0);
+    setMode(next);
+  }
+
+  function togglePause() {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) {
+      void a.play();
+      setPaused(false);
+    } else {
+      a.pause();
+      setPaused(true);
+    }
+  }
+
+  const caption = line >= 0 ? tourLines[line]?.text : "";
+  const greeting = name.trim() ? `Hi ${name.trim()}` : "Hi there";
+
+  return (
+    <>
+      <div ref={camera} className="absolute inset-0 origin-top-left">
+        {children}
+      </div>
+
+      {/* Captions are drawn below, from the same script. */}
+      <audio ref={audio} src="/tour/voiceover.m4a" preload="auto" onEnded={() => stop("done")} />
+
+      {mode === "ask" && (
+        <form
+          onSubmit={(e) => start("tour", e)}
+          className="fixed right-[max(24px,calc(50%-640px))] top-1/2 z-50 w-[300px] -translate-y-1/2 rotate-[1.5deg] rounded-[4px] bg-[#fbf7ee] px-[22px] pb-[20px] pt-[18px] text-ink shadow-[0_18px_40px_-10px_rgb(0_0_0/0.6)] phone:inset-x-[16px] phone:bottom-[18px] phone:top-auto phone:w-auto phone:translate-y-0 phone:rotate-0"
+        >
+          <span aria-hidden className="absolute -top-[10px] left-1/2 h-[22px] w-[90px] -translate-x-1/2 rotate-[-3deg] bg-white/60" />
+          <p className="font-marker text-[22px] leading-tight">Before you open it</p>
+          <label className="mt-[12px] block font-hand text-[19px] font-bold leading-none" htmlFor="viewer-name">
+            What&rsquo;s your name?
+          </label>
+          <input
+            id="viewer-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="given-name"
+            placeholder="Your name"
+            className="mt-[8px] w-full border-b-2 border-ink/30 bg-transparent pb-[4px] font-pen text-[18px] outline-none placeholder:text-ink/35 focus:border-marker"
+          />
+          <button
+            type="submit"
+            className="mt-[16px] w-full rounded-full bg-ink px-[14px] py-[9px] text-left font-hand text-[19px] font-bold leading-tight text-[#f2ebdd]"
+          >
+            &#9654; Walk me through it
+            <span className="block font-pen text-[13px] font-normal opacity-75">3 minutes, in my own (cloned) voice</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => start("manual", e)}
+            className="mt-[8px] w-full rounded-full border-2 border-ink/70 px-[14px] py-[8px] text-left font-hand text-[19px] font-bold leading-tight"
+          >
+            I&rsquo;ll flip through myself
+          </button>
+        </form>
+      )}
+
+      {mode === "manual" && hint && (
+        <p className="pointer-events-none fixed bottom-[24px] left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink/90 px-[16px] py-[8px] font-hand text-[18px] text-[#f2ebdd] shadow-lg phone:bottom-[64px] phone:w-[calc(100%-32px)] phone:text-center">
+          {greeting}! <span className="phone:hidden">Turn pages with &larr; &rarr; or click a page corner.</span>
+          <span className="hidden phone:inline">Swipe, or tap the arrows below.</span>
+        </p>
+      )}
+
+      {mode === "tour" && (
+        <div className="fixed inset-x-0 bottom-[18px] z-50 flex justify-center px-[16px]">
+          <div className="flex w-full max-w-[760px] items-center gap-[12px] rounded-[14px] bg-ink/90 px-[16px] py-[10px] text-[#f2ebdd] shadow-[0_10px_30px_-8px_rgb(0_0_0/0.7)]">
+            <p aria-live="polite" className="min-h-[2.4em] flex-1 font-hand text-[20px] leading-[1.2] phone:text-[17px]">
+              {line < 1 ? <span className="opacity-80">{greeting}. </span> : null}
+              {caption}
+            </p>
+            <button type="button" onClick={togglePause} aria-label={paused ? "Play" : "Pause"} className="shrink-0 font-hand text-[22px]">
+              {paused ? "▶" : "❚❚"}
+            </button>
+            <button type="button" onClick={() => stop("done")} aria-label="End the tour" className="shrink-0 font-hand text-[22px]">
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mode === "done" && (
+        <div className="fixed bottom-[18px] left-1/2 z-50 flex -translate-x-1/2 items-center gap-[12px] rounded-full bg-ink/90 px-[18px] py-[8px] font-hand text-[18px] text-[#f2ebdd] shadow-lg phone:bottom-[64px] phone:w-[calc(100%-32px)]">
+          <span className="flex-1">
+            Thanks{name.trim() ? `, ${name.trim()}` : ""}! Flip through it yourself:{" "}
+            <span className="phone:hidden">&larr; &rarr; or a page corner.</span>
+            <span className="hidden phone:inline">swipe or the arrows.</span>
+          </span>
+          <button type="button" onClick={() => setMode(null)} aria-label="Close" className={cn("shrink-0 text-[20px]")}>
+            &times;
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

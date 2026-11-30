@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat, Patrick_Hand, Permanent_Marker, Sacramento, Yellowtail } from "next/font/google";
 import type { CSSProperties } from "react";
 import { Book } from "@/components/book";
+import { Tour } from "@/components/tour";
 import { spreads } from "@/components/spreads";
 import { sections, site } from "@/lib/content";
 import "./globals.css";
@@ -32,9 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="h-dvh overflow-hidden font-hand">
         <div className="stage">
-          <div className="canvas">
-            <Book spreads={spreads}>{children}</Book>
-          </div>
+          <Tour>
+            <div className="canvas">
+              <Book spreads={spreads}>{children}</Book>
+            </div>
+          </Tour>
         </div>
       </body>
     </html>

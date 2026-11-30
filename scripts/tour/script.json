@@ -1,0 +1,165 @@
+{
+  "voice": {
+    "audio": "~/Library/Application Support/VocalCord/Voices/7B97F837-763D-4354-A61F-468A6CC84869/21AF000E-8D64-49F5-B483-3E28FA16C326.wav",
+    "text": "Have you ever noticed how a good idea shows up when you are not looking for it? In the shower, on a walk, or right before you fall asleep. That is why I keep a notebook nearby.",
+    "pronunciations": {
+      "Baseten": "Base ten",
+      "CoreWeave": "Core Weave",
+      "Predibase": "Predi base",
+      "VocalCord": "Vocal Cord",
+      "Turc": "Turk",
+      "Adaption": "Adaption"
+    }
+  },
+  "tone": "Warm and casual, like walking a friend through your notebook",
+  "lines": [
+    {
+      "text": "Hey, I'm Sarnavo. Decks are boring, so I made you a notebook instead.",
+      "pause": 0.5
+    },
+    {
+      "text": "Give me three minutes, and I'll show you how I think, not just what I wrote.",
+      "pause": 0.8
+    },
+    {
+      "text": "The first thing I did was play detective on Adaption itself.",
+      "pause": 0.4
+    },
+    {
+      "text": "Honestly, the base is strong. Good rankings, and you ship almost monthly.",
+      "pause": 0.5
+    },
+    {
+      "text": "But a lot of that work isn't getting seen.",
+      "pause": 0.3
+    },
+    {
+      "text": "I signed up like a new user and got lost in about a minute.",
+      "pause": 0.3
+    },
+    {
+      "text": "And AI search tools couldn't even read the homepage. It came back as a zero.",
+      "pause": 0.5
+    },
+    {
+      "text": "So the fixes on the right are boring on purpose. Small things I can ship in week one.",
+      "pause": 0.8
+    },
+    {
+      "text": "Then paid ads, because that's where money talks.",
+      "pause": 0.3
+    },
+    {
+      "text": "I pulled every ad from Google's and LinkedIn's ad libraries.",
+      "pause": 0.3
+    },
+    {
+      "text": "Forty eight ads in a year, but only four this month. It felt like someone stopped pushing.",
+      "pause": 0.5
+    },
+    {
+      "text": "Then I did the same for Fireworks, Together, Baseten and CoreWeave.",
+      "pause": 0.3
+    },
+    {
+      "text": "My first pass only looked at thirty days. Wrong call.",
+      "pause": 0.3
+    },
+    {
+      "text": "The one year view shows who's actually committed, so I redid it.",
+      "pause": 0.4
+    },
+    {
+      "text": "The sneaky finding was Fireworks. They quietly pay creators like Santiago and Julia Turc.",
+      "pause": 0.5
+    },
+    {
+      "text": "On Google, Adaption bids on words like AI and learn AI. That's paying for students.",
+      "pause": 0.3
+    },
+    {
+      "text": "Rivals bid on intent, like Predibase alternative. I'd chase OpenAI fine tuning users who need a new home.",
+      "pause": 0.5
+    },
+    {
+      "text": "The chart sorts content by what it costs against how far it travels.",
+      "pause": 0.5
+    },
+    {
+      "text": "For creators, I checked real audience numbers on X, YouTube and LinkedIn, and ranked about thirty who really teach fine tuning.",
+      "pause": 0.8
+    },
+    {
+      "text": "Here's where it clicks. We cannot make all the content ourselves, and we shouldn't.",
+      "pause": 0.3
+    },
+    {
+      "text": "So our ad money goes behind what others already make.",
+      "pause": 0.3
+    },
+    {
+      "text": "And I only count a team once it's still using Adaption a week later. Signups lie.",
+      "pause": 0.4
+    },
+    {
+      "text": "I actually wrote a whole blueprint page, then deleted it. It said nothing this funnel didn't.",
+      "pause": 0.5
+    },
+    {
+      "text": "The experiments are the fun part.",
+      "pause": 0.2
+    },
+    {
+      "text": "Founders in one room, students with universities behind them, and a challenge that never repeats.",
+      "pause": 0.3
+    },
+    {
+      "text": "Each one has a number, so if it doesn't work, I kill it fast.",
+      "pause": 0.5
+    },
+    {
+      "text": "On tools, I leaned hard on AI, but with taste.",
+      "pause": 0.3
+    },
+    {
+      "text": "Claude Code as my pair, browser agents for the ad libraries, and Codex for the stickers.",
+      "pause": 0.3
+    },
+    {
+      "text": "And this voice? It's mine, cloned with an app I built called VocalCord.",
+      "pause": 0.5
+    },
+    {
+      "text": "I left questions for both teams too. I'd rather ask than assume.",
+      "pause": 0.8
+    },
+    {
+      "text": "So, why me.",
+      "pause": 0.4
+    },
+    {
+      "text": "I built all of this over a weekend, and honestly, it was fun.",
+      "pause": 0.3
+    },
+    {
+      "text": "I'm an engineer, so I know what makes engineers stop scrolling.",
+      "pause": 0.3
+    },
+    {
+      "text": "I'd rather test something small on Monday than polish a plan for a month.",
+      "pause": 0.4
+    },
+    {
+      "text": "I see huge potential in Adaption, and there's so much to do.",
+      "pause": 0.3
+    },
+    {
+      "text": "And I want to grow with it. That's the part that excites me most.",
+      "pause": 0.6
+    },
+    {
+      "text": "Thanks for listening. Flip through it yourself, I left notes everywhere.",
+      "pause": 0
+    }
+  ]
+}
