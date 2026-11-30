@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 // Layout model: a section is a Spread of two Pages. Each Page holds one or more Chunks.
@@ -24,7 +24,22 @@ export function Page({ side, children, className }: { side: "left" | "right"; ch
   );
 }
 
-export function Chunk({ i, children, className }: { i: number; children?: ReactNode; className?: string }) {
+/**
+ * One phone page. `phoneZoom` scales a sparse page's content up on phones (text, spacing and
+ * stickers together), so it fills the page instead of floating small in the middle. Laptops
+ * are unaffected.
+ */
+export function Chunk({
+  i,
+  children,
+  className,
+  phoneZoom,
+}: {
+  i: number;
+  children?: ReactNode;
+  className?: string;
+  phoneZoom?: number;
+}) {
   return (
     <div
       data-i={i}
@@ -33,7 +48,16 @@ export function Chunk({ i, children, className }: { i: number; children?: ReactN
         className,
       )}
     >
-      {children}
+      {phoneZoom ? (
+        <div
+          className="flex flex-col phone:[zoom:var(--phone-zoom)]"
+          style={{ "--phone-zoom": phoneZoom } as CSSProperties}
+        >
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

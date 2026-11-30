@@ -138,7 +138,7 @@ function FindingsSpread() {
   return (
     <Spread>
       <Page side="left">
-        <Chunk i={0}>
+        <Chunk i={0} phoneZoom={1.45}>
           <h1 className="sr-only">{sections[0].name}</h1>
           <header className="relative">
             <h2 className={pageTitle}>
@@ -195,7 +195,7 @@ function FindingsSpread() {
           </h2>
           <Fixes list={[0, 1]} className="mt-[10px]" />
         </Chunk>
-        <Chunk i={3}>
+        <Chunk i={3} phoneZoom={1.15}>
           <Fixes list={[2, 3]} />
         </Chunk>
         <TurnPage />
@@ -226,7 +226,7 @@ function PlanSpread() {
   return (
     <Spread>
       <Page side="left">
-        <Chunk i={0}>
+        <Chunk i={0} phoneZoom={1.4}>
           <h1 className="sr-only">{sections[1].name}</h1>
           <header className="relative">
             <h2 className={pageTitle}>
@@ -235,7 +235,7 @@ function PlanSpread() {
             {/* "This is fine": 48 ads in a year, only 4 in the last 30 days. */}
             <Sticker
               src={thisIsFine}
-              className="-top-[24px] left-[374px] w-[104px] rotate-[-3deg] phone:-top-[16px] phone:left-[236px] phone:w-[96px]"
+              className="-top-[24px] left-[374px] w-[104px] rotate-[-3deg] phone:-top-[62px] phone:left-auto phone:right-0 phone:w-[78px]"
             />
           </header>
           <ol className="mt-[16px] flex flex-col gap-[12px]">
@@ -268,12 +268,12 @@ function PlanSpread() {
           <Rivals list={[0, 1]} className="mt-[16px]" />
         </Chunk>
         {/* Its own phone page; on a laptop it runs on under the others (the page gap matches the list's). */}
-        <Chunk i={2}>
+        <Chunk i={2} phoneZoom={1.45}>
           <Rivals list={[2]} />
         </Chunk>
       </Page>
       <Page side="right">
-        <Chunk i={3}>
+        <Chunk i={3} phoneZoom={1.3}>
           <h2 className={pageTitle}>Google keywords</h2>
           <ol className="mt-[14px] flex flex-col gap-[10px]">
             {googleKeywords.map((k, i) => (
@@ -292,7 +292,7 @@ function PlanSpread() {
           <h2 className={pageTitle}>Content that gets views</h2>
           <ContentMap className="mt-[14px]" />
         </Chunk>
-        <Chunk i={5}>
+        <Chunk i={5} phoneZoom={1.25}>
           <h2 className={pageTitle}>Creator marketing</h2>
           <ol className="mt-[14px] flex flex-col gap-[10px]">
             {creatorMarketing.map((c, i) => (
@@ -359,7 +359,7 @@ function ContentSpread() {
           <Funnel className="mt-[14px]" />
         </Chunk>
         {/* Its own phone page; on a laptop it sits under the funnel. */}
-        <Chunk i={1}>
+        <Chunk i={1} phoneZoom={1.2}>
           <h2 className={pageTitle}>Experiments I want to run</h2>
           {/* "Challenge accepted" for the monthly fun challenge, in the blank strip under it. */}
           <Sticker
@@ -388,17 +388,17 @@ function ContentSpread() {
         </Chunk>
       </Page>
       <Page side="right">
-        <Chunk i={2}>
+        <Chunk i={2} phoneZoom={1.3}>
           <h2 className={pageTitle}>Why me</h2>
           <ol className="mt-[14px] flex flex-col gap-[10px]">
             <Said n={1}>
               Apart from high agency, I&rsquo;m <Hint why={delusionalOptimism}>delusionally optimistic</Hint>
-              {/* Minecraft's red Hardcore label with its heart, as a word sticker. */}
+              {/* Minecraft's "Difficulty: Hardcore" button, as a word sticker at the end of the line. */}
               <Image
                 src={hardcore}
-                alt="Minecraft: Hardcore"
-                sizes="140px"
-                className="ml-[8px] inline-block h-[30px] w-auto rotate-[-3deg] align-[-0.3em] drop-shadow-[0_3px_4px_rgb(0_0_0/0.28)]"
+                alt="Minecraft: Difficulty: Hardcore"
+                sizes="220px"
+                className="ml-[8px] inline-block h-[28px] w-auto rotate-[-2deg] phone:h-[24px] align-[-0.25em] drop-shadow-[0_3px_4px_rgb(0_0_0/0.28)]"
               />
             </Said>
             <Said n={2}>
@@ -406,25 +406,25 @@ function ContentSpread() {
               <Face src={ultron} name="Ultron" crossed />, you get it, right?
             </Said>
             <Said n={3}>
-              Instead of telling, I run it small first, then write it up (ironic <Face src={palpatine} name="Ironic." />, I
-              mostly wrote here)
+              Instead of telling, I run it small first, then write it up (ironic, I mostly wrote here){" "}
+              <Face src={palpatine} name="Ironic." />
             </Said>
           </ol>
         </Chunk>
         {/* Its own phone page; on a laptop it runs on under points 1–3. */}
-        <Chunk i={3}>
+        <Chunk i={3} phoneZoom={1.45}>
           <ol start={4} className="flex flex-col gap-[10px]">
             <Said n={4}>
-              As an engineer <Face src={hackerman} name="Hackerman" />, I build systems around what works, I know how
-              engineers&rsquo; minds work, so I show them what they want
+              As an engineer, I build systems around what works, I know how engineers&rsquo; minds work, so I show them
+              what they want <Face src={hackerman} name="Hackerman" />
             </Said>
             <Said n={5}>
-              I have taste <Face src={chefsKiss} name="Chef's kiss" /> in an era of AI slop, without it you&rsquo;re no
-              different from everyone else
+              I have taste in an era of AI slop, without it you&rsquo;re no different from everyone else{" "}
+              <Face src={chefsKiss} name="Chef's kiss" />
             </Said>
           </ol>
         </Chunk>
-        <Chunk i={4}>
+        <Chunk i={4} phoneZoom={1.2}>
           <h2 className={pageTitle}>Questions I have</h2>
           <div className="mt-[12px] grid grid-cols-2 gap-x-[22px] phone:grid-cols-1 phone:gap-y-[16px]">
             {teamQuestions.map((t) => (
