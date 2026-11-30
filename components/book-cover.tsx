@@ -22,6 +22,8 @@ type CoverProps = {
   fades?: boolean;
   /** Things stuck to the pages this cover carries (landscape). */
   children?: ReactNode;
+  /** A note stuck on the outside of the back cover, seen once the book is closed on it. */
+  note?: ReactNode;
 };
 
 /** Shadow and light opacities for a face, from its angle to the light (lib/light.ts). */
@@ -147,44 +149,62 @@ export function FrontCover({
  * Back cover (landscape). It lies under the right-hand page while the book is open, and
  * closes over to the left, carrying that page, when you turn past the last spread.
  */
-export function BackCover({ angle, visible, interactive, label, onActivate, replica, children }: CoverProps) {
+export function BackCover({ angle, visible, interactive, label, onActivate, replica, children, note }: CoverProps) {
   const [inside, outside] = useFaceShades(angle);
   // Past halfway the notes it carries are seen from behind; --flip turns them back so they read.
   const flip = useTransform(angle, (a) => (a < -90 ? -1 : 1));
   return (
-    <motion.div
-      role="button"
-      tabIndex={interactive ? 0 : -1}
-      aria-label={label}
-      aria-hidden={!interactive}
-      onClick={interactive ? onActivate : undefined}
-      onKeyDown={(e) => interactive && activateOnKey(e, onActivate)}
-      className={cn(
-        "group absolute inset-y-0 left-1/2 w-1/2 origin-left outline-none phone:hidden",
-        interactive ? "cursor-pointer" : "pointer-events-none",
-        !visible && "invisible",
-      )}
-      style={{ rotateY: angle, transformStyle: "preserve-3d" }}
-    >
-      <div className="absolute inset-0 overflow-hidden rounded-r-[16px] [backface-visibility:hidden]">
-        <div className="leather board absolute inset-y-0 -left-full w-[200%] rounded-[16px] p-[14px]">
-          <div ref={replica} className="paper book-pages snapshot relative h-full rounded-[3px]" />
-        </div>
-        <Shade wash={inside} />
-      </div>
-      <div
-        className="leather board absolute inset-0 overflow-hidden rounded-l-[16px] rounded-r-[5px] outline-offset-4 [backface-visibility:hidden] group-focus-visible:outline-2 group-focus-visible:outline-white/70"
-        style={{ transform: `translateZ(-${THICK}px) rotateY(180deg)` }}
+    <>
+      <motion.div
+        role="button"
+        tabIndex={interactive ? 0 : -1}
+        aria-label={label}
+        aria-hidden={!interactive}
+        onClick={interactive ? onActivate : undefined}
+        onKeyDown={(e) => interactive && activateOnKey(e, onActivate)}
+        className={cn(
+          "group absolute inset-y-0 left-1/2 w-1/2 origin-left outline-none phone:hidden",
+          interactive ? "cursor-pointer" : "pointer-events-none",
+          !visible && "invisible",
+        )}
+        style={{ rotateY: angle, transformStyle: "preserve-3d" }}
       >
-        <Spine hinge="right" />
-        <Shade wash={outside} />
-      </div>
-      <Edge />
-      {/* Just above the page surface, so it turns over with the page. */}
-      <motion.div className="absolute inset-0" style={{ transform: "translateZ(1px)", "--flip": flip } as MotionStyle}>
-        {children}
+        <div className="absolute inset-0 overflow-hidden rounded-r-[16px] [backface-visibility:hidden]">
+          <div className="leather board absolute inset-y-0 -left-full w-[200%] rounded-[16px] p-[14px]">
+            <div ref={replica} className="paper book-pages snapshot relative h-full rounded-[3px]" />
+          </div>
+          <Shade wash={inside} />
+        </div>
+        <div
+          className="leather board absolute inset-0 overflow-hidden rounded-l-[16px] rounded-r-[5px] outline-offset-4 [backface-visibility:hidden] group-focus-visible:outline-2 group-focus-visible:outline-white/70"
+          style={{ transform: `translateZ(-${THICK}px) rotateY(180deg)` }}
+        >
+          <Spine hinge="right" />
+          <Shade wash={outside} />
+        </div>
+        <Edge />
+        {/* Just above the page surface, so it turns over with the page. */}
+        <motion.div className="absolute inset-0" style={{ transform: "translateZ(1px)", "--flip": flip } as MotionStyle}>
+          {children}
+        </motion.div>
       </motion.div>
-    </motion.div>
+      {/* The outside note turns with the cover but sits outside the cover's button (like the front
+          cover's slot), so its links stay reachable; around it the cover still takes the click. */}
+      <motion.div
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-1/2 w-1/2 origin-left phone:hidden",
+          !visible && "invisible",
+        )}
+        style={{ rotateY: angle, transformStyle: "preserve-3d" }}
+      >
+        <div
+          className="absolute inset-0 flex items-center justify-center pr-[30px] [backface-visibility:hidden]"
+          style={{ transform: `translateZ(-${THICK}px) rotateY(180deg)` }}
+        >
+          {note}
+        </div>
+      </motion.div>
+    </>
   );
 }
 

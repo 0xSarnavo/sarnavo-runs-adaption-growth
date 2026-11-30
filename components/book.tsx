@@ -15,9 +15,11 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { AskAiNote } from "@/components/ask-ai";
 import { BackCover, CoverShadow, FrontCover } from "@/components/book-cover";
 import { StickyNotes } from "@/components/sticky-notes";
 import { useCovers, type Stage } from "@/components/use-covers";
+import { pageShown, track } from "@/lib/analytics";
 import { readBookState, reopenScript, saveBookState } from "@/lib/book-state";
 import { cn } from "@/lib/cn";
 import { sections } from "@/lib/content";
@@ -165,6 +167,23 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
   }, []);
   useEffect(() => saveBookState({ stage, ...pos }), [stage, pos]);
 
+  // Analytics (lib/analytics.ts): time on each page, and how the book was left.
+  useEffect(() => {
+    if (stage !== "open") return pageShown(null);
+    pageShown({
+      section: sections[pos.spread].name,
+      page: single ? firstPage[pos.spread] + pos.chunk + 1 : null,
+      layout: single ? "phone" : "laptop",
+    });
+  }, [stage, pos, single]);
+  const lastStage = useRef(stage);
+  useEffect(() => {
+    if (stage === lastStage.current) return;
+    if (stage === "back") track("book_finished");
+    if (stage === "front" && lastStage.current === "open") track("book_closed", { section: sections[pos.spread].name });
+    lastStage.current = stage;
+  }, [stage, pos.spread]);
+
   // The first time the book opens, lift the next page's corner once to show it turns; after
   // that, lift it again whenever the book has been left alone for a while.
   const settled = stage === "open" && !covers.moving;
@@ -203,6 +222,7 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (covers.moving) return;
+    track("tab_clicked", { section: sections[spread].name });
     jumpTo(spread);
     // Tabs stick out of the closed book too: pulling one opens it at that section.
     if (stage !== "open") setStage("open");
@@ -407,6 +427,7 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
                 label="Open the notebook again"
                 onActivate={() => go(-1)}
                 replica={covers.backReplica}
+                note={<AskAiNote />}
               >
                 <div className="absolute inset-y-[14px] left-0 right-[14px]">
                   <StickyNotes items={ahead} current={pos.spread} onPick={tabClick} copy />

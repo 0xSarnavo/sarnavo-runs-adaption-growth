@@ -7,6 +7,8 @@ export const site = {
   name: "Sarnavo",
   company: "Adaption Labs",
   title: "Sarnavo runs Adaption growth",
+  /** The live site, for links that leave it (the Ask an AI prompt). */
+  url: "https://sarnavo-runs-adaption-growth.vercel.app",
 };
 
 // The diary's sections, in reading order. `name` is for screen readers and the browser tab.

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { AskAiRow } from "@/components/ask-ai";
+import { setViewer, track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { tourCues, tourLines, type TourCue, type TourTarget } from "@/lib/tour";
 
@@ -46,6 +48,8 @@ export function Tour({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const run = useRef(0);
   const fired = useRef(new Set<number>());
+  /** Quarter marks of the voiceover already reported (25, 50, 75). */
+  const heard = useRef(new Set<number>());
   const [mode, setMode] = useState<Mode>(null);
   // The card isn't drawn until after hydration (it waits for the cover slot), so this can't mismatch.
   const [name, setName] = useState(savedName);
@@ -151,6 +155,13 @@ export function Tour({ children }: { children: ReactNode }) {
       let now = -1;
       for (let i = 0; i < tourLines.length; i++) if (t >= tourLines[i].start - 0.05) now = i;
       setLine(now);
+      const length = audio.current?.duration;
+      for (const mark of [25, 50, 75]) {
+        if (length && t / length >= mark / 100 && !heard.current.has(mark)) {
+          heard.current.add(mark);
+          track("tour_progress", { percent: mark });
+        }
+      }
       for (let i = 0; i < tourCues.length; i++) {
         const cue = tourCues[i];
         if (!fired.current.has(i) && now >= cue.line) {
@@ -171,7 +182,7 @@ export function Tour({ children }: { children: ReactNode }) {
     if (mode !== "tour") return;
     const onKey = (e: KeyboardEvent) => {
       if (!e.isTrusted) return;
-      if (e.key === "Escape") stop("done");
+      if (e.key === "Escape") stop("done", "esc");
       if (e.key === " ") {
         e.preventDefault();
         togglePause();
@@ -184,6 +195,8 @@ export function Tour({ children }: { children: ReactNode }) {
   function start(choice: "manual" | "tour", e?: { preventDefault(): void }) {
     e?.preventDefault();
     run.current++;
+    setViewer(name.trim());
+    track("start_choice", { mode: choice, name: name.trim() || null });
     if (choice === "manual") {
       setMode("manual");
       press("ArrowRight");
@@ -192,6 +205,7 @@ export function Tour({ children }: { children: ReactNode }) {
       return;
     }
     fired.current = new Set();
+    heard.current = new Set();
     setLine(-1);
     setPaused(false);
     setMode("tour");
@@ -202,7 +216,14 @@ export function Tour({ children }: { children: ReactNode }) {
     }
   }
 
-  function stop(next: Mode) {
+  /** End the tour: it finished (`ended`), or the viewer left it with Esc or the close button. */
+  function stop(next: Mode, how: "ended" | "esc" | "close") {
+    const a = audio.current;
+    if (mode === "tour" && a) {
+      const at = { second: Math.round(a.currentTime), line, percent: Math.round((a.currentTime / (a.duration || 1)) * 100) };
+      if (how === "ended") track("tour_completed");
+      else track("tour_exited", { ...at, via: how });
+    }
     run.current++;
     audio.current?.pause();
     aim(1, 0, 0);
@@ -212,12 +233,15 @@ export function Tour({ children }: { children: ReactNode }) {
   function togglePause() {
     const a = audio.current;
     if (!a) return;
+    const at = { second: Math.round(a.currentTime), line };
     if (a.paused) {
       void a.play();
       setPaused(false);
+      track("tour_resumed", at);
     } else {
       a.pause();
       setPaused(true);
+      track("tour_paused", at);
     }
   }
 
@@ -231,7 +255,7 @@ export function Tour({ children }: { children: ReactNode }) {
       </div>
 
       {/* Captions are drawn below, from the same script. */}
-      <audio ref={audio} src="/tour/voiceover.m4a" preload="auto" onEnded={() => stop("done")} />
+      <audio ref={audio} src="/tour/voiceover.m4a" preload="auto" onEnded={() => stop("done", "ended")} />
 
       {/* On the front cover, so it shows whenever the book lies closed on it (and swings away with it). */}
       {mode !== "tour" &&
@@ -261,6 +285,7 @@ export function Tour({ children }: { children: ReactNode }) {
               placeholder="Your name"
               className="mt-[8px] w-full border-b-2 border-ink/30 bg-transparent pb-[4px] font-pen text-[18px] outline-none select-text placeholder:text-ink/35 focus:border-marker"
             />
+            <p className="mt-[5px] font-pen text-[13px] leading-tight text-ink/55">I&rsquo;ll see your name, so I know who stopped by.</p>
             <button
               type="submit"
               className="mt-[16px] w-full rounded-full bg-ink px-[14px] py-[9px] text-left font-hand text-[19px] font-bold leading-tight text-[#f2ebdd]"
@@ -275,6 +300,7 @@ export function Tour({ children }: { children: ReactNode }) {
             >
               I&rsquo;ll flip through myself
             </button>
+            <AskAiRow />
           </form>,
           slot,
         )}
@@ -296,7 +322,7 @@ export function Tour({ children }: { children: ReactNode }) {
             <button type="button" onClick={togglePause} aria-label={paused ? "Play" : "Pause"} className="shrink-0 font-hand text-[22px]">
               {paused ? "▶" : "❚❚"}
             </button>
-            <button type="button" onClick={() => stop("done")} aria-label="End the tour" className="shrink-0 font-hand text-[22px]">
+            <button type="button" onClick={() => stop("done", "close")} aria-label="End the tour" className="shrink-0 font-hand text-[22px]">
               &times;
             </button>
           </div>

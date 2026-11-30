@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { track, trackOnce } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { WithLogos } from "./program-logos";
 import { sources, type Source } from "@/lib/content";
@@ -44,7 +45,13 @@ function Arrow() {
 
 function Out({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={`outline-none ${className ?? ""}`}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(e) => track("link_clicked", { href, label: e.currentTarget.textContent?.trim() })}
+      className={`outline-none ${className ?? ""}`}
+    >
       {children}
       <Arrow />
     </a>
@@ -63,6 +70,8 @@ function LinkBox({ links, children }: { links: Exclude<Source, string>; children
   const place = () => {
     const words = box.current;
     if (!words) return;
+    const label = words.querySelector("button")?.textContent?.trim();
+    trackOnce(`links:${label}`, "popup_opened", { kind: "sources", label });
     const paper = words.closest(".book-pages") ?? document.documentElement;
     const room = paper.getBoundingClientRect().bottom - words.getBoundingClientRect().bottom;
     setUp(room < links.length * 24 + 28);
@@ -107,8 +116,20 @@ function LinkBox({ links, children }: { links: Exclude<Source, string>; children
 export function Hint({ why, children }: { why: string; children: ReactNode }) {
   const { open, setOpen, box } = useTapOpen();
   return (
-    <span ref={box} className="group relative inline-block" onMouseLeave={() => setOpen(false)}>
-      <button type="button" onClick={() => setOpen((o) => !o)} className="cursor-help outline-none">
+    <span
+      ref={box}
+      className="group relative inline-block"
+      onMouseEnter={() => trackOnce(`hint:${why}`, "popup_opened", { kind: "hint", label: box.current?.querySelector("button")?.textContent?.trim() })}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          trackOnce(`hint:${why}`, "popup_opened", { kind: "hint", label: box.current?.querySelector("button")?.textContent?.trim() });
+          setOpen((o) => !o);
+        }}
+        className="cursor-help outline-none"
+      >
         {children}
       </button>
       <span className={cn(open ? "block" : "hidden", "absolute left-0 top-full z-30 pt-[4px] group-hover:block")}>

@@ -11,6 +11,8 @@
   "dependencies": {
     "motion": "^14.14.0",
     "next": "16.4.6",
+    "posthog-js": "^1.456.0",
+    "posthog-node": "^6.2.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
