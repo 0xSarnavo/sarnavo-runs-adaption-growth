@@ -12,6 +12,7 @@ export function GET(request: NextRequest) {
 
 - [The notebook](${origin}/notebook.md): what I found, the Day 1 fixes, paid ads and rivals, Google keywords, creators, the funnel and budget, experiments, why me, questions for the team
 - [How I made it](${origin}/process.md): the research, the tools and agents used, what failed and how I got round it
+- [Research data and code](${site.repo}): the raw research in docs/research, every number with its source
 `;
   return serveDoc(request, "llms.txt", body, "text/plain");
 }

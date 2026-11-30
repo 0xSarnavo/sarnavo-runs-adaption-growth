@@ -3,6 +3,7 @@
 import { animate, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { cloneContent } from "@/lib/clone";
+import { playTurn } from "@/lib/sound";
 
 export type Stage = "front" | "open" | "back";
 type Cover = "front" | "back";
@@ -95,6 +96,7 @@ export function useCovers({
 
     let live = true;
     const from = angle.get();
+    playTurn("cover");
     // Slow lift, quicker fall, a small bounce where the board meets the table.
     const run = animate(angle, [from, target, target + (target < from ? 5 : -5), target], {
       duration: 1.3,

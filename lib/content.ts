@@ -9,6 +9,8 @@ export const site = {
   title: "Sarnavo runs Adaption growth",
   /** The live site, for links that leave it (the Ask an AI prompt). */
   url: "https://sarnavo-runs-adaption-growth.vercel.app",
+  /** The public repo: the code, and the research data in docs/research. */
+  repo: "https://github.com/0xSarnavo/sarnavo-runs-adaption-growth",
 };
 
 // The diary's sections, in reading order. `name` is for screen readers and the browser tab.

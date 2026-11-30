@@ -3,6 +3,7 @@
 // It writes styles straight onto the page elements (no React renders per frame) and
 // tells the book when the open page changes.
 
+import { playTurn } from "@/lib/sound";
 import { clampCorner, cornerAt, cornerOnArc, fold, polygon, type Pt, type Sheet } from "./page-turn";
 
 /** Which section is open, and which phone page of it (phones show one page at a time). */
@@ -490,6 +491,7 @@ export class Turner {
     const passing = !!(t && next);
     this.commit(to, passing);
     if (!t) return;
+    playTurn(next || this.chaining ? "quick" : "page");
     t.committed = true;
     t.next = next;
     this.promote(t);
@@ -573,6 +575,7 @@ export class Turner {
     if (complete && !t.committed) {
       this.commit(t.to);
       t.committed = true;
+      playTurn("page");
     }
     const lands = complete === (t.dir === 1) ? 1 : 0;
     const from = { ...t.P };

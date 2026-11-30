@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaption paid ads plan</title>
+<style>
+:root{
+  --bg:#fbfaf7;--card:#fff;--text:#1c1c1a;--muted:#6a6963;--line:#e5e2da;--soft:#f3f1ec;
+  --blue:#2f5bd3;--blue-bg:#edf1fd;--green:#1f7a4d;--green-bg:#e8f5ee;--red:#b4382f;--red-bg:#fbecea;
+  --amber:#9a6200;--amber-bg:#fdf3e1;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141413;--card:#1c1c1a;--text:#ecebe6;--muted:#a19f98;--line:#2f2e2b;--soft:#232320;
+  --blue:#8fabff;--blue-bg:#1d2540;--green:#6fd1a0;--green-bg:#15291f;--red:#ff9a8f;--red-bg:#33191a;
+  --amber:#f2c26b;--amber-bg:#2e2410;}}
+:root[data-theme="dark"]{
+  --bg:#141413;--card:#1c1c1a;--text:#ecebe6;--muted:#a19f98;--line:#2f2e2b;--soft:#232320;
+  --blue:#8fabff;--blue-bg:#1d2540;--green:#6fd1a0;--green-bg:#15291f;--red:#ff9a8f;--red-bg:#33191a;
+  --amber:#f2c26b;--amber-bg:#2e2410;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--text);font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:880px;margin:0 auto;padding:10px 20px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;font-size:13px;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover{color:var(--blue);border-color:var(--blue)}
+main{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+.kick{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+h1{font-size:30px;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;margin:46px 0 6px;padding-top:18px;border-top:1px solid var(--line)}
+h2 .n{color:var(--muted);font-weight:500;margin-right:6px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 14px}
+a{color:var(--blue)}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.box{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;margin:12px 0}
+.next{border-color:var(--blue);background:var(--blue-bg)}
+.next b{color:var(--blue)}
+.warn{border-color:var(--amber);background:var(--amber-bg)}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;vertical-align:1px}
+.t-narrow{background:var(--green-bg);color:var(--green)}
+.t-broad{background:var(--amber-bg);color:var(--amber)}
+.t-no{background:var(--red-bg);color:var(--red)}
+.t-time{background:var(--soft);color:var(--muted)}
+ol.five{margin:0;padding-left:22px}
+ol.five li{margin:4px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600;white-space:nowrap;font-size:13px}
+tr:last-child td{border-bottom:0}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:10px 0}
+.grp{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px}
+.grp h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h3 .cnt{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+ul.ck{list-style:none;margin:0;padding:0}
+ul.ck li{margin:0}
+ul.ck label{display:grid;grid-template-columns:20px 1fr;gap:8px;padding:6px 0;cursor:pointer;border-top:1px dashed var(--line)}
+ul.ck li:first-child label{border-top:0}
+ul.ck input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--green)}
+ul.ck input:checked + span{color:var(--muted);text-decoration:line-through}
+.sm{font-size:13px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0}
+details>summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>summary b{font-size:15.5px}
+details>summary .why{color:var(--muted);font-size:13.5px}
+details .body{padding:0 16px 12px 34px}
+details .body ul{margin:4px 0 10px;padding-left:18px}
+details .body li{margin:3px 0}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;font-size:14px;margin:6px 0 10px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.flow div{flex:1 1 140px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 10px;font-size:13px;line-height:1.4}
+.flow div b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);margin-bottom:3px}
+.prog{font-size:12.5px;color:var(--muted)}
+footer{margin-top:50px;font-size:12.5px;color:var(--muted)}
+.reset{font:inherit;font-size:12.5px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer}
+@media (max-width:640px){
+  main{padding:20px 16px 80px} nav .in{padding:10px 16px}
+  h1{font-size:24px} .kv{grid-template-columns:1fr} .kv dt{margin-top:6px}
+  details .body{padding:0 14px 12px 14px}
+}
+@media print{nav,.reset{display:none} details{break-inside:avoid} details:not([open]) .body{display:block}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a href="#plan">Plan</a><a href="#before">Before launch</a><a href="#count">What we count</a><a href="#who">Who</a><a href="#platforms">Platforms</a><a href="#rivals">Rivals</a><a href="#money">Money</a><a href="#measure">Measure</a><a href="#care">Take care</a><a href="#watch">Watch</a>
+</div></nav>
+
+<main>
+<p class="kick">Paid ads plan · adaptionlabs.ai · written 28 Nov 2026 · every Adaption number is an assumption until I see real data</p>
+<h1>Pay for developers who run a job and accounts that turn into pipeline, not for signups</h1>
+
+<div class="box next"><b>Start here (next 72 hours):</b> ship the OpenAI migration page and a Google Ads conversion tag, then launch one exact-match search campaign on migration searches. OpenAI stops new fine-tuning jobs on <b>15 Dec</b>. Everything else waits for tracking.</div>
+
+<!-- 1 -->
+<h2 id="plan"><span class="n">1</span>The plan in five lines</h2>
+<ol class="five">
+  <li><b>Who.</b> Four audiences, in this order: teams leaving OpenAI fine-tuning, Python AI engineers with no ML team, multilingual builders in India and Southeast Asia, and ML leads at named enterprise accounts.</li>
+  <li><b>What we count.</b> An <b>activated org</b>: a new org that finishes its first job within 7 days. Signups get reported. We never bid on raw signups.</li>
+  <li><b>Narrow targeting</b> everywhere at the start: exact and phrase search, Reddit communities plus problem keywords, LinkedIn named accounts plus skills, and X look-alikes of the followers of about 30 ML accounts.</li>
+  <li><b>Broad targeting</b> only where data protects us: retargeting, YouTube for past visitors, and one AI Max test after 30+ activated orgs a month flow back.</li>
+  <li><b>Money.</b> $20K in month 1, reviewed every 2 weeks. Up to $35K from month 2, and the extra goes only to channels that hit target.</li>
+</ol>
+
+<div class="box warn"><b>One assumption changed.</b> My earlier money plan used $4 per click and $50 per signup. 2026 benchmarks put developer-tool clicks at <b>$8.68</b> and B2B non-brand clicks at <b>$13.75</b> (PipeRocket, Oct 2026). So US non-brand search probably costs $100+ per signup. Month 1 buys only the highest-intent searches, and cheaper channels like Reddit get a real test.</div>
+
+<!-- 2 -->
+<h2 id="before"><span class="n">2</span>Before any ad goes live</h2>
+<p class="lead">Five groups. Tick each item as it ships; ticks save in this browser. Times assume one growth engineer plus an hour or two from an app engineer.</p>
+<p class="prog" id="prog"></p>
+
+<div class="grid">
+<div class="grp" data-g="track"><h3>A · Tracking <span class="cnt"></span></h3>
+<p class="sm"><span class="tag t-time">≈ 1 week</span> The basic tag goes in day 1, server events by day 7.</p>
+<ul class="ck">
+<li><label><input type="checkbox" data-id="a1"><span>Capture UTMs and click IDs (<code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>li_fat_id</code>, <code>rdt_cid</code>, <code>twclid</code>) on the site and carry them into <code>/app/auth</code>. Store first and last touch on the user in PostHog.</span></label></li>
+<li><label><input type="checkbox" data-id="a2"><span>Fire 4 server-side events with the hashed email and click ID on each event: <code>signup_verified</code>, <code>activated</code>, <code>first_purchase</code> (with $), <code>sql</code> (from HubSpot).</span></label></li>
+<li><label><input type="checkbox" data-id="a3"><span>Send them out. Google: Data Manager API (PostHog's Google connection still uses the old upload method and accepts only <code>gclid</code>). LinkedIn: Conversions API. Reddit: pixel plus Conversions API, deduplicated on <code>conversion_id</code>. X: pixel plus Conversions API, through a small script, since PostHog has no X connection.</span></label></li>
+<li><label><input type="checkbox" data-id="a4"><span>Add the missing tags: a Google Ads conversion tag with enhanced conversions. Open Reddit and X ad accounts (Adaption has never run ads there) and add their pixels. Turn on Consent Mode v2 for the EEA and UK.</span></label></li>
+<li><label><input type="checkbox" data-id="a5"><span>Check that each platform's conversion count is within ±10% of PostHog for 3 days in a row before trusting it.</span></label></li>
+</ul></div>
+
+<div class="grp" data-g="land"><h3>B · Landing pages <span class="cnt"></span></h3>
+<p class="sm"><span class="tag t-time">≈ 3–5 days</span> Today no page pairs a self-serve button with an offer.</p>
+<ul class="ck">
+<li><label><input type="checkbox" data-id="b1"><span>Ship <code>/pricing</code> (it returns 404 today). The credit prices for 9 models already sit in the docs. Add the dollar price of a credit and the free-credit amount.</span></label></li>
+<li><label><input type="checkbox" data-id="b2"><span>Build an OpenAI migration page covering the 15 Dec and 14 Jan dates, the OpenAI-compatible Responses API, export and import steps, and a credit offer.</span></label></li>
+<li><label><input type="checkbox" data-id="b3"><span>Give each ad group one page with one button: "Start free". Keep "Book a demo" on enterprise pages only.</span></label></li>
+<li><label><input type="checkbox" data-id="b4"><span>Make developer landing pages look like docs, with code first. Send cold clicks to the fastest win, the Inference Stacks quickstart (about 6 steps and 5 minutes). Adaptive Data takes 20–60+ minutes.</span></label></li>
+<li><label><input type="checkbox" data-id="b5"><span>Confirm whether new users hit the "Request beta access" gate found in the signup code. If they do, open signup or route ad traffic around the gate.</span></label></li>
+</ul></div>
+
+<div class="grp" data-g="offer"><h3>C · Offer and abuse <span class="cnt"></span></h3>
+<p class="sm"><span class="tag t-time">≈ 2 days</span> Free credits burn GPU time, so fake signups cost real money.</p>
+<ul class="ck">
+<li><label><input type="checkbox" data-id="c1"><span>Pick one public free-credit amount and split it: half at signup, half after the first finished job.</span></label></li>
+<li><label><input type="checkbox" data-id="c2"><span>Release credits only after email verification. Block disposable email domains. Personal email accounts get the smaller half.</span></label></li>
+<li><label><input type="checkbox" data-id="c3"><span>Track credits burned per signup, by channel. A channel with cheap signups and heavy credit burn is a leak.</span></label></li>
+<li><label><input type="checkbox" data-id="c4"><span>Show the referral offer at the credit limit. It's already built in the app.</span></label></li>
+<li><label><input type="checkbox" data-id="c5"><span>Give the Startups program a landing page with its own UTMs, for the India and Southeast Asia audience.</span></label></li>
+</ul></div>
+
+<div class="grp" data-g="aud"><h3>D · Accounts and audiences <span class="cnt"></span></h3>
+<p class="sm"><span class="tag t-time">≈ 2 days</span> Retargeting pools take weeks to fill, so start them now.</p>
+<ul class="ck">
+<li><label><input type="checkbox" data-id="d1"><span>Audit what's already live: 48 LinkedIn ads in the last 12 months (4 in the last 30 days), and 5 Google search ads ("Train AI Without Real Data"). The site has no Google Ads conversion tag, so check what Google is bidding toward. On LinkedIn, turn off Audience Network and Audience Expansion and switch to manual bids.</span></label></li>
+<li><label><input type="checkbox" data-id="d2"><span>Build retargeting pools: site visitors, docs visitors, video viewers and post engagers. LinkedIn can use its tag, which is already on the site, today. Google, Reddit and X pools start empty until their tags go in, so month 1 there finds new people; it does not retarget.</span></label></li>
+<li><label><input type="checkbox" data-id="d3"><span>Build a target-account list of 300–1,000 companies from HubSpot plus the visitor-ID and developer-intent tags already on the site. LinkedIn needs 300 matched members.</span></label></li>
+<li><label><input type="checkbox" data-id="d4"><span>Add exclusions: customers, employees, careers-page visitors, and a starter list of negative keywords: free, tutorial, course, jobs, salary, colab, notebook, pdf, github.</span></label></li>
+<li><label><input type="checkbox" data-id="d5"><span>Make a list of about 30 X accounts for look-alike targeting: ML researchers, open-model labs and fine-tuning educators. Exclude partners.</span></label></li>
+</ul></div>
+
+<div class="grp" data-g="ops"><h3>E · Ops <span class="cnt"></span></h3>
+<p class="sm"><span class="tag t-time">≈ 1 day</span> Decide the rules before the money moves.</p>
+<ul class="ck">
+<li><label><input type="checkbox" data-id="e1"><span>Write one sheet of naming and UTM rules: <code>platform_audience_angle_format_date</code>.</span></label></li>
+<li><label><input type="checkbox" data-id="e2"><span>Add an optional "How did you hear about us?" free-text field at signup.</span></label></li>
+<li><label><input type="checkbox" data-id="e3"><span>Agree the kill and scale rules (section 7) with whoever owns the budget.</span></label></li>
+<li><label><input type="checkbox" data-id="e4"><span>Automate a one-page weekly report. PostHog's marketing analytics imports spend from Google, LinkedIn, Meta and Reddit; pull X through its API.</span></label></li>
+<li><label><input type="checkbox" data-id="e5"><span>Write the holdout plan (section 8) before launch, so the results can't be cherry-picked afterward.</span></label></li>
+</ul></div>
+</div>
+
+<h3>How the data flows</h3>
+<div class="flow">
+  <div><b>1 · Click</b>Ad adds UTMs and a click ID</div>
+  <div><b>2 · Site</b>GTM saves them in a first-party cookie, with consent</div>
+  <div><b>3 · Signup</b>IDs pass into the app. PostHog stores first and last touch</div>
+  <div><b>4 · Events</b>signup_verified → activated → first_purchase. HubSpot adds MQL and SQL</div>
+  <div><b>5 · Send back</b>Data Manager (Google), Conversions APIs (LinkedIn, Reddit, X)</div>
+  <div><b>6 · Report</b>Weekly spend and cost per activated org, by channel</div>
+</div>
+
+<!-- 3 -->
+<h2 id="count"><span class="n">3</span>What we count, and what we bid on</h2>
+<p class="lead">Ad platforms find more of whatever you tell them counts as a win. Tell them "signup" and they find students and people farming free credits.</p>
+<div class="tw"><table>
+<tr><th>Stage</th><th>Event</th><th>Role in bidding</th><th>Value (assumption)</th></tr>
+<tr><td>Click</td><td>none</td><td>Health check only. Never a goal</td><td class="num">—</td></tr>
+<tr><td>Verified signup</td><td><code>signup_verified</code></td><td>Secondary. Primary only while an account sees fewer than 30 activated orgs a month</td><td class="num">$60</td></tr>
+<tr><td>Activated org</td><td><code>activated</code> (first job within 7 days)</td><td><b>Primary</b> on Google, Reddit and X</td><td class="num">$300</td></tr>
+<tr><td>First purchase</td><td><code>first_purchase</code></td><td>Value signal (actual $)</td><td class="num">actual</td></tr>
+<tr><td>SQL</td><td>HubSpot lifecycle stage</td><td><b>Primary</b> on LinkedIn. Secondary on Google</td><td class="num">$12,000</td></tr>
+<tr><td>Closed deal</td><td>HubSpot deal</td><td>Reporting only. Most deals close after the 63–90 day upload window</td><td class="num">actual</td></tr>
+</table></div>
+<p class="sm">Each value is the next stage's value times the conversion rate to it. Inputs come from my money plan: $1,500 gross-profit lifetime value per paying org, 20% of activated orgs pay, 20% of verified signups activate, and an SQL is worth $60K first-year gross profit × a 20% close rate. Replace them in week 1.</p>
+
+<!-- 4 -->
+<h2 id="who"><span class="n">4</span>Who we target and what we say</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Audience</th><th>Why now</th><th>Where to reach them (narrow)</th><th>Offer</th><th>Example hook</th></tr>
+<tr><td>1</td><td><b>Leaving OpenAI fine-tuning</b></td><td>No new self-serve jobs from 15 Dec. Fine-tuned GPT-4o and 4.1 models stop working on 14 Jan 2027. OpenAI names no replacement.</td><td>Google exact and phrase on migration searches. X keyword targeting. Reddit keywords</td><td>Migration guide plus credits</td><td>"OpenAI stops new fine-tuning jobs on 15 Dec. Keep your data. Own the weights."</td></tr>
+<tr><td>2</td><td><b>Python AI engineers with no ML team</b></td><td>They search for the task, not the category</td><td>Problem searches ("fine-tune llama on custom data"). r/LocalLLaMA plus keywords. Creators who teach fine-tuning</td><td>Start free, <code>pip install adaption</code></td><td>"Fine-tune an open model from Claude Code. <code>pip install adaption</code>"</td></tr>
+<tr><td>3</td><td><b>Multilingual builders (India, Southeast Asia)</b></td><td>242 languages is the one feature no rival has. Google started ads in AI Mode in India and Singapore on 28 Oct</td><td>Google India and Singapore campaigns on language searches. Hackathons. Startups program</td><td>Startups program credits</td><td>"Training data in 242 languages, including the ones your users speak"</td></tr>
+<tr><td>4</td><td><b>ML leads at named enterprises</b></td><td>The deals are large, so a slow channel can still pay</td><td>LinkedIn: named accounts × engineering function or ML skills × senior level</td><td>A roundtable invite or a call</td><td>"Turn your docs into training data. Download the weights. Your data stays yours."</td></tr>
+</table></div>
+<p class="sm">Creative rule: make one specific technical claim the reader can check in one click. Put code in the ad. Link to signup or docs, never a gated PDF. Founder and engineer posts beat brand posts (LinkedIn Thought Leader Ads, X boosts).</p>
+
+<!-- 5 -->
+<h2 id="platforms"><span class="n">5</span>Platform by platform</h2>
+<p class="lead">Green means start narrow, amber means broad comes later, red means don't. Open a row for setup details.</p>
+
+<div class="tw"><table>
+<tr><th>Platform</th><th>Job</th><th>Targeting</th><th>Month 1</th><th>Judged on</th></tr>
+<tr><td>Google Search</td><td>Catch people already searching</td><td><span class="tag t-narrow">narrow</span> then <span class="tag t-broad">AI Max test</span></td><td class="num">$7,500</td><td>Cost per activated org</td></tr>
+<tr><td>LinkedIn</td><td>Enterprise pipeline</td><td><span class="tag t-narrow">narrow</span></td><td class="num">$5,000</td><td>Cost per SQL</td></tr>
+<tr><td>Reddit</td><td>Cheap activation from ML communities</td><td><span class="tag t-narrow">narrow</span></td><td class="num">$3,000</td><td>Cost per activated org</td></tr>
+<tr><td>Newsletters and creators</td><td>Reach ML engineers in places they trust</td><td><span class="tag t-narrow">narrow</span></td><td class="num">$3,000</td><td>Activated orgs per placement</td></tr>
+<tr><td>X</td><td>Boost proven posts, retarget, launch moments</td><td><span class="tag t-narrow">narrow</span></td><td class="num">$1,500</td><td>Cost per activated org, after a bot check</td></tr>
+<tr><td>YouTube / Demand Gen</td><td>Show demos to past visitors</td><td><span class="tag t-broad">month 2</span></td><td class="num">$0</td><td>Activation rate among retargeted visitors</td></tr>
+<tr><td>Microsoft Ads</td><td>Copy of the Google campaigns</td><td><span class="tag t-broad">month 2</span></td><td class="num">$0</td><td>Cost per activated org</td></tr>
+<tr><td>Meta</td><td>Creator demos to retargeting lists</td><td><span class="tag t-broad">month 2, optional</span></td><td class="num">$0</td><td>Within 20% of Google's cost</td></tr>
+<tr><td>ChatGPT ads</td><td>none</td><td><span class="tag t-no">skip</span></td><td class="num">$0</td><td>OpenAI can reject ads that compete with its own products</td></tr>
+</table></div>
+<p class="sm"><b>Live today:</b> Google and LinkedIn only (checked 28 Nov). Every other row starts from a new account with no history, so expect a slower first 2 weeks there.</p>
+
+<details open><summary><b>Google Search</b><span class="why">The core channel. People type the problem, so intent is highest here.</span></summary><div class="body">
+<dl class="kv">
+<dt>Campaigns</dt><dd>Four, kept few so each gets enough conversions to learn: <b>Brand</b> (exact) · <b>OpenAI migration</b> · <b>Fine-tuning tasks</b> · <b>Multilingual (India and Singapore)</b>. Each campaign gets its own geo targets.</dd>
+<dt>Already live</dt><dd>5 synthetic-data ads pointing to <code>/synthetic/data</code>. Keep them only if they produce activated orgs. Tonic runs about 200 ads on the same searches.</dd>
+<dt>Keywords</dt><dd>Exact and phrase only at first. Searches about the task ("fine-tune llama on my data", "fine-tuning api"), about migration ("openai fine-tuning alternative", "openai fine tuning deprecated") and about languages ("hindi training dataset"). Fine-tuning searches now have one paid rival: Prime Intellect has run a "Fine-Tune Open-Source LLMs" ad since 12 Nov. Migration searches still have none. Test: if a keyword still makes sense without the word "AI", keep it.</dd>
+<dt>Bidding</dt><dd>Maximize conversions on <code>activated</code>, or on <code>signup_verified</code> with a $60 value until activated orgs pass 30 a month. Set a target CPA only after 30–50 conversions. A target set too high now gets spent: since 17 Aug 2026, budget-limited campaigns spend up to the target.</dd>
+<dt>Turn off</dt><dd>Display network, Search Partners, "presence or interest" location targeting, and final URL expansion. Check monthly that AI Max hasn't switched on by itself: Google upgraded some campaigns in Sep 2026.</dd>
+<dt>Broad, later</dt><dd>One AI Max test with brand and URL limits once activated data flows. Only broad match or AI Max can show ads on long questions in AI Mode. Exact and phrase qualify only on clearly commercial searches.</dd>
+<dt>Kill / scale</dt><dd>Scale a campaign under $300 per activated org. Kill one with no path to $300 after 4 weeks.</dd>
+</dl>
+<p class="sm">Benchmarks: developer-tool searches $8.68 per click, B2B non-brand $13.75, India $1.94 vs US $9.26, but India converts at half the US rate (PipeRocket, Oct 2026, agency data). Customer Match targeting needs $50K+ lifetime spend, so lists start as exclusions only.</p>
+</div></details>
+
+<details><summary><b>LinkedIn</b><span class="why">Already live. Fix what's running before adding budget.</span></summary><div class="body">
+<dl class="kv">
+<dt>First</dt><dd>Audit the live campaigns: Audience Network off, Audience Expansion off, manual bids. LinkedIn's default "maximum delivery" bidding costs about 2x per click (Kiin, Sep 2026). The live ads lean on token costs ("the token hangover") and owning your model. Keep the ones that bring SQLs, and add a migration ad until 14 Jan.</dd>
+<dt>Audience</dt><dd>A named-account list, narrowed by engineering function or ML skills plus seniority, in separate boxes so they combine with AND. Target skills, not job titles: engineers write their titles in many different ways, and titles cost 28–38% more per thousand impressions.</dd>
+<dt>Sequence</dt><dd>1) Thought Leader Ads from Sara and Sudip's posts reach the list cheaply. 2) Retarget engagers with a demo video or Invent clip. 3) Send Conversation Ads to engagers only, with a roundtable invite or call booking. Demo asks in the inbox cost about 57% less than in the feed.</dd>
+<dt>Count</dt><dd>MQL and SQL through the Conversions API, using HubSpot's lifecycle sync. LinkedIn takes conversions only within 90 days of the click.</dd>
+<dt>Kill / scale</dt><dd>Target $2,000 per SQL. Enterprise benchmarks run $2,000–6,000. Read it at weeks 6–8, because enterprise pipeline is slow.</dd>
+</dl>
+<p class="sm">US costs: about $84 per thousand impressions and $40 per real landing-page visit (Kiin panel, Sep 2026). $5K a month is a test budget; a full program runs about $10K.</p>
+</div></details>
+
+<details><summary><b>Reddit</b><span class="why">The cheapest place to find ML engineers. It worked for other developer tools.</span></summary><div class="body">
+<dl class="kv">
+<dt>Audience</dt><dd>Communities: r/LocalLLaMA, r/MachineLearning, r/learnmachinelearning, r/huggingface and r/ClaudeAI. Check each in Ads Manager, because not every subreddit is open to ads. Add problem keywords ("fine-tune", "LoRA", "training data").</dd>
+<dt>Setup</dt><dd>2 ad groups at about $50 a day each, Reddit's recommended level. Tier-1 countries plus a separate India test. Conversion objective on <code>activated</code>. You can't change the goal after saving it.</dd>
+<dt>Creative</dt><dd>Plain, technical, honest about being an ad. Use code screenshots and real numbers. No brand slogans.</dd>
+<dt>Kill / scale</dt><dd>Same as Google: $300 per activated org.</dd>
+</dl>
+<p class="sm">Evidence: one developer tool reported $19 per signup and about 800 signups on $15K (agency self-report, Apr 2026). In a test attributed to Render, developer subreddits cost $68–71 per activated user against $250 for r/SaaS (source unverified). Organic posts on r/MachineLearning can't promote paid products; that rule doesn't cover ads.</p>
+</div></details>
+
+<details><summary><b>Newsletters, creators and Kaggle</b><span class="why">Reach ML engineers in places they already read.</span></summary><div class="body">
+<ul>
+<li><b>Month 1, pick one:</b> an AlphaSignal secondary slot (about $3K, 350K+ readers, third-party price) or DataTalks.Club (€1,500) plus Hands On AI Engineering ($349–699).</li>
+<li><b>Creators:</b> ask channels that teach fine-tuning for prices: Trelis Research, Sam Witteveen, Umar Jamil, Daniel Bourke. Ask them to build something real with Adaption as one of the tools. Clerk's paid product-only videos did nothing; when creators built whole apps with it, YouTube-attributed signups rose 30%.</li>
+<li><b>Kaggle community hackathon</b> (month 2): free to host, prizes up to $10K. The best fit for the money.</li>
+<li><b>Tracking:</b> one UTM link and one credit code per placement, plus the "How did you hear about us?" field. Re-buy only placements that produced activated orgs.</li>
+<li><b>Skip:</b> NeurIPS sponsorship (applications closed 4 Nov; side events only, 6–13 Dec). Carbon, because only 3% of its audience is data scientists.</li>
+</ul>
+</div></details>
+
+<details><summary><b>X</b><span class="why">The AI research crowd is still here. Keep the budget small and kill fast.</span></summary><div class="body">
+<dl class="kv">
+<dt>Use</dt><dd>Boost founder and engineer posts that already did well organically. Retarget people who engaged with them (looking back 15–90 days). Use follower look-alikes of about 30 ML accounts. Add a keyword campaign on OpenAI fine-tuning until 14 Jan.</dd>
+<dt>Turn off</dt><dd>Optimized Targeting, using the full setup flow, since the simple flow can't switch it off. Keep geography to Tier-1 countries plus India. Don't put handles and interests in one campaign; they combine with OR.</dd>
+<dt>Bot check</dt><dd>Judge only on signups after the click. A spike in visits under 2 seconds with no signups means pause.</dd>
+<dt>Kill</dt><dd>Kill X if its cost per activated org is above 2x Google's after 2 weeks. Matt warns that X ads rarely work for SaaS, so treat this as a test, not a core channel.</dd>
+</dl>
+<p class="sm">Closest example: X's case study of micro1, an AI training-data company. Its cost-per-lead drop is quoted as both 75% and 33% (X Business, 2026). Developer targeting runs about $25–45 per thousand impressions (vendor estimate).</p>
+</div></details>
+
+<details><summary><b>Month 2 channels and skips</b><span class="why">Open only after month-1 data comes in.</span></summary><div class="body">
+<ul>
+<li><b>YouTube / Demand Gen:</b> retargeting past site and docs visitors with demo videos. Google's floor is about $100 a day, roughly $3K a month.</li>
+<li><b>Microsoft Ads:</b> import the winning Google campaigns. Bing has shown ads in its AI answers since Nov 2026.</li>
+<li><b>Meta (optional):</b> creator demo videos to retargeting lists only. It needs a steady supply of new creative.</li>
+<li><b>ChatGPT ads (skip):</b> since 10 Sep 2026, OpenAI's ad policy lets it reject ads for products that compete with its own. Paid ChatGPT plans show no ads, so paying professionals never see them anyway.</li>
+<li><b>Coding agents (free, not ads):</b> Claude Code, Cursor and Codex sell no ad space. Clear docs, a listing in the MCP Registry (Adaption isn't listed today) and a pricing page with plain wording all make paid ads cheaper.</li>
+</ul>
+</div></details>
+
+<!-- 6 -->
+<h2 id="rivals"><span class="n">6</span>What rivals run</h2>
+<p class="lead">The big platforms advertise inference and coding. Only one rival pays to advertise fine-tuning (Prime Intellect, since 12 Nov), and nobody pays to advertise the OpenAI migration. That gap is Adaption's opening.</p>
+<div class="tw"><table>
+<tr><th>Group</th><th>Ads (LinkedIn / Google)</th><th>What they push</th><th>What it means for Adaption</th></tr>
+<tr><td><b>Prime Intellect</b> (direct rival)</td><td class="num">0 / 100–200</td><td>"Fine-Tune Open-Source LLMs" with "LLM Fine-Tuning Platform" and "Fine-Tuning API" links (since 12 Nov). "Own Your Intelligence: train and deploy custom AI models". Cheap OpenAI-compatible API. Ads on rival names: Groq, DeepInfra, TensorWave and Together AI alternatives. <a href="https://adstransparency.google.com/advertiser/AR16680135969445249025?region=anywhere" target="_blank" rel="noopener">See the ads</a></td><td>The only direct rival paying for search, and 54 of its ads ran in the last 30 days. Expect to share fine-tuning keywords with it. "Own Your Intelligence" is close to Adaption's "own your AI", so keep the ad wording clearly different</td></tr>
+<tr><td>Fireworks, Together, Baseten, CoreWeave</td><td class="num">314–2,418 / ~200–300</td><td>Cheap OpenAI-compatible inference and AI coding</td><td>Don't fight them on inference keywords. They run 7–50x as many LinkedIn ads as Adaption (48)</td></tr>
+<tr><td>Tonic, Snorkel, DatologyAI</td><td class="num">30–275 / 0–200</td><td>Synthetic data and de-identification (Tonic), gated data (Snorkel), webinars (Datology)</td><td>Adaption's own Google ads ("Train AI Without Real Data") go head to head with Tonic's ~200</td></tr>
+<tr><td>Tinker, Predibase, Unsloth, distil labs</td><td class="num">0–1 / 0</td><td>Nothing visible (distil labs: 1 LinkedIn ad all year)</td><td>Of the fine-tuning specialists, only Prime Intellect pays (row above)</td></tr>
+<tr><td>OpenAI migration</td><td class="num">none</td><td>Only small sites and distil labs' alternatives page rank. Baseten's docs mention importing OpenAI files. Prime Intellect's "OpenAI-compatible" ads sell inference, not moving fine-tuned models</td><td>Open ground until 14 Jan. That's why it's the fast lane</td></tr>
+</table></div>
+<p class="sm">Ad counts are from the LinkedIn Ad Library (last 12 months, searched by company ID) and Google Ads Transparency Center, read 28 Nov 2026. Full table with links: adaption-rival-ad-channels.html.</p>
+<div class="grid">
+<div class="grp"><h3>Free offers to match</h3><ul class="ck" style="list-style:disc;padding-left:18px">
+<li>distil labs: $200 free, no card</li>
+<li>Modal: $30 free every month</li>
+<li>Tinker: a free model tier</li>
+<li>Together: no trial, $15 minimum</li>
+<li>Fireworks: one model's fine-tuning free until 30 Nov</li></ul></div>
+<div class="grp"><h3>Search demand is small</h3><ul class="ck" style="list-style:disc;padding-left:18px">
+<li>"fine tuning" ≈ 1.1K and "fine tune" ≈ 2.2K searches a month (Ahrefs, unverified)</li>
+<li>"together ai" 12,100 a month at $5.28 a click (Semrush, Jul 2026)</li>
+<li>Pull Keyword Planner numbers before setting the Google budget</li>
+<li>If demand can't absorb the budget, move the rest to Reddit and newsletters, not to broad match</li></ul></div>
+</div>
+
+<!-- 7 -->
+<h2 id="money"><span class="n">7</span>Money and 2-week cycles</h2>
+<div class="tw"><table>
+<tr><th>When</th><th>Spend</th><th>What happens</th><th>Gate to move on</th></tr>
+<tr><td>Now → 2 Dec</td><td class="num">≈ $1K</td><td>Fast lane: migration page, Google conversion tag, one exact-match migration campaign</td><td>Conversion tag fires</td></tr>
+<tr><td>Weeks 1–2</td><td class="num">$20K/month pace</td><td>Server events go live. Google, LinkedIn (fixed), Reddit, one newsletter and X boosts launch</td><td>Platform counts within ±10% of PostHog</td></tr>
+<tr><td>Weeks 3–4</td><td class="num">same</td><td>First read per channel, at about 50 conversions or 2 weeks</td><td>Each channel shows a path to target</td></tr>
+<tr><td>Weeks 5–6</td><td class="num">up to $35K</td><td>Kill losers. Move 20–30% to winners. Open one month-2 channel</td><td>2+ channels under target</td></tr>
+<tr><td>Weeks 7–8</td><td class="num">≈ $35K</td><td>First holdout read. LinkedIn SQL read</td><td>Holdout confirms lift</td></tr>
+</table></div>
+<p class="sm">Late December slows B2B buying, so cut budgets about 30% from 20 Dec to 2 Jan, except migration campaigns until 14 Jan.</p>
+<div class="grid">
+<div class="grp"><h3>Targets (re-set every 2 weeks)</h3><ul class="ck" style="list-style:disc;padding-left:18px">
+<li>Cost per activated org: <b>≤ $300</b> (breaks even on my gross-profit assumption)</li>
+<li>Cost per SQL (LinkedIn): <b>≤ $2,000</b></li>
+<li>Work-email share of signups: <b>≥ 50%</b>, an early quality check PostHog uses</li>
+<li>Credits burned per paying org: falling every cycle</li></ul></div>
+<div class="grp"><h3>Kill and scale rules</h3><ul class="ck" style="list-style:disc;padding-left:18px">
+<li>Read a channel only after about 50 conversions or 2 weeks</li>
+<li>Under target: add 20–30% a week</li>
+<li>No path to target after 4 weeks: kill it</li>
+<li>Every cycle: one new test, one kill</li></ul></div>
+</div>
+
+<!-- 8 -->
+<h2 id="measure"><span class="n">8</span>Measure what's real</h2>
+<p>Ad dashboards claim credit for sales that would have happened anyway. When Dropbox switched its mobile ads off for a month, a dashboard return of 1.53x turned out to be 0.70x (IEEE Access, 2026). Add up the platforms' numbers and they'll exceed PostHog's.</p>
+<ol class="five">
+<li><b>Source of truth:</b> PostHog plus HubSpot, by first touch and by the "How did you hear about us?" answer. Platform dashboards are for steering bids.</li>
+<li><b>Brand holdout:</b> pause brand search ads in one country for 4 weeks and compare signups from people searching the brand name with other countries.</li>
+<li><b>Geo holdout:</b> run Reddit and X in some regions and not in matched ones. Read the result with Google's free GeoX tool (part of Meridian) or Meta's GeoLift.</li>
+<li><b>Account holdout:</b> keep 20% of named accounts out of LinkedIn targeting and compare pipeline after 60–90 days. LinkedIn's own lift test needs $80K, so build this one yourself.</li>
+<li><b>Monthly:</b> branded search trend, the mix of "How did you hear about us?" answers, and whether ChatGPT and Claude mention Adaption for 25 target questions.</li>
+</ol>
+
+<!-- 9 -->
+<h2 id="care"><span class="n">9</span>Take care</h2>
+<div class="grid">
+<div class="grp"><h3>Money leaks</h3><ol class="five">
+<li><b>Credit farming.</b> Fake signups burn GPU. Verify email, block disposable domains, and hold back half the credits until a job finishes.</li>
+<li><b>Automation defaults.</b> AI Max auto-upgrade, final URL expansion, Search Partners, LinkedIn Audience Network and Expansion, X Optimized Targeting.</li>
+<li><b>Bidding on signups.</b> It finds students and free-credit hunters.</li>
+<li><b>Brand ads taking credit.</b> Keep brand budget small and run the holdout.</li>
+<li><b>Loose targets.</b> Since 17 Aug 2026, budget-limited Google campaigns spend up to the CPA target you set.</li>
+</ol></div>
+<div class="grp"><h3>Relationships and claims</h3><ol class="five">
+<li><b>No "Together AI alternative" ads.</b> Together is an integration partner and shares an investor (Emergence). Prime Intellect runs one; Adaption shouldn't.</li>
+<li><b>Skip ChatGPT ads.</b> OpenAI's ad policy can reject competing products.</li>
+<li><b>Claims.</b> Use "+35%" (AutoScientist) or the NVIDIA support post only after the founders approve.</li>
+<li><b>Consent.</b> The X and Reddit pixels need consent in the EEA and UK too.</li>
+<li><b>December noise.</b> NeurIPS week (6–13 Dec) and the holidays distort two of the first six weeks. Compare like with like.</li>
+</ol></div>
+</div>
+
+<!-- 10 -->
+<h2 id="watch"><span class="n">10</span>Watch in between</h2>
+<div class="grid">
+<div class="grp" data-g="daily"><h3>Daily · 5 min <span class="cnt"></span></h3><ul class="ck">
+<li><label><input type="checkbox" data-id="w1"><span>Spend pacing vs plan</span></label></li>
+<li><label><input type="checkbox" data-id="w2"><span>Disapproved ads and broken or 404 landing pages</span></label></li>
+<li><label><input type="checkbox" data-id="w3"><span>Click spikes with no signups (bots)</span></label></li>
+<li><label><input type="checkbox" data-id="w4"><span>Credit-burn spikes from new orgs</span></label></li>
+</ul><p class="sm">Untick tomorrow.</p></div>
+<div class="grp" data-g="weekly"><h3>Weekly · 60 min <span class="cnt"></span></h3><ul class="ck">
+<li><label><input type="checkbox" data-id="w5"><span>Search terms → add negatives</span></label></li>
+<li><label><input type="checkbox" data-id="w6"><span>Cost per activated org by channel (PostHog)</span></label></li>
+<li><label><input type="checkbox" data-id="w7"><span>Lead quality notes from sales</span></label></li>
+<li><label><input type="checkbox" data-id="w8"><span>LinkedIn and X frequency. Refresh creative when click-through falls 30%</span></label></li>
+<li><label><input type="checkbox" data-id="w9"><span>Platform totals vs PostHog. Ask why if the gap grows</span></label></li>
+</ul></div>
+<div class="grp" data-g="cycle"><h3>Every 2 weeks · 90 min <span class="cnt"></span></h3><ul class="ck">
+<li><label><input type="checkbox" data-id="w10"><span>Apply the kill and scale rules</span></label></li>
+<li><label><input type="checkbox" data-id="w11"><span>Move 20–30% of budget to winners</span></label></li>
+<li><label><input type="checkbox" data-id="w12"><span>Launch one new test</span></label></li>
+<li><label><input type="checkbox" data-id="w13"><span>Re-set targets with real numbers</span></label></li>
+<li><label><input type="checkbox" data-id="w14"><span>Send the one-page decision note</span></label></li>
+</ul></div>
+</div>
+
+<div class="box next" style="margin-top:22px"><b>Numbers I need in week 1</b> to replace my assumptions: the activation definition and current rate · free credits per signup · gross margin after compute · monthly signups today · spend and results of the live LinkedIn and Google ads · Keyword Planner volumes for the four search groups.</div>
+
+<details><summary><b>Sources</b><span class="why">Key numbers and where they come from</span></summary><div class="body"><ul class="sm">
+<li>OpenAI deprecations page: no new self-serve fine-tuning jobs from 15 Dec 2026; fine-tuned GPT-4o/4.1 shut down 14 Jan 2027 (checked 28 Nov 2026).</li>
+<li>Adaption site and LinkedIn Ad Library audit, 28 Nov 2026: 48 ads in 12 months, 4 in the last 30 days (searched by company ID; a single results page shows 24); /pricing 404; Inference Stacks quickstart about 6 steps.</li>
+<li>Google Ads Transparency Center and LinkedIn Ad Library, 28 Nov 2026: rival ad counts and copy; Adaption's 5 Google ads. No Adaption ads on X, Reddit or Meta, and no pixels for them on the site.</li>
+<li>Rival pricing pages, 28 Nov 2026: distil labs, Modal, Tinker, Together, Fireworks free offers.</li>
+<li><a href="https://piperocket.digital/research/google-ads-benchmarks" target="_blank" rel="noopener">PipeRocket, Oct 2026</a>: B2B SaaS Google Ads benchmarks (agency, 53+ accounts).</li>
+<li><a href="https://kiin.co/blog/linkedin-cost" target="_blank" rel="noopener">Kiin, Sep 2026</a>: LinkedIn costs, bidding and Thought Leader Ads data (agency panel).</li>
+<li><a href="https://promoted.com/blog/how-to-run-reddit-ads-like-google-ads-for-a-developer-tool" target="_blank" rel="noopener">Promoted.com, Apr 2026</a>: Reddit for a developer tool, $19 per signup (agency).</li>
+<li><a href="https://ppc.land/advertisers-in-10-more-countries-cant-opt-out-of-googles-ai-mode-ads/" target="_blank" rel="noopener">PPC Land, Nov 2026</a>: AI Mode ads in India and Singapore; match-type rules.</li>
+<li><a href="https://www.optmyzr.com/blog/google-ads-august-2026-bidding-update/" target="_blank" rel="noopener">Optmyzr, Jul 2026</a>: the 17 Aug 2026 target-CPA spending change.</li>
+<li><a href="https://searchenginewatch.com/openai-can-reject-chatgpt-ads-simply-for-competing-with-its-own-business/" target="_blank" rel="noopener">Search Engine Watch, Sep 2026</a>: ChatGPT ads competition clause.</li>
+<li><a href="https://help.x.com/en/business-and-advertising/optimized-targeting" target="_blank" rel="noopener">X Help</a>: Optimized Targeting serves outside your selections.</li>
+<li><a href="https://doi.org/10.1109/access.2026.3670337" target="_blank" rel="noopener">Dropbox, IEEE Access 2026</a>: dashboard 1.53x vs real 0.70x.</li>
+<li>Google Data Manager API requirement from 15 Jun 2026; PostHog Google connection still uses the old upload method (PostHog PR closed 13 Aug 2026); LinkedIn lift test minimum $80K.</li>
+<li>Full research: adaption-paid-ads-research.html on the Desktop.</li>
+</ul></div></details>
+
+<footer>Assumptions are marked. Prices are 2026 benchmarks, mostly from agencies and vendors. <button class="reset" id="reset">Reset ticks</button></footer>
+</main>
+
+<script>
+(function(){
+  var KEY='adaption-ads-plan-v1', st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){st={};}
+  var boxes=[].slice.call(document.querySelectorAll('ul.ck input[data-id]'));
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function count(){
+    document.querySelectorAll('.grp[data-g]').forEach(function(g){
+      var b=g.querySelectorAll('input[data-id]'),d=0;b.forEach(function(x){if(x.checked)d++;});
+      var c=g.querySelector('.cnt'); if(c) c.textContent=d+' / '+b.length;
+    });
+    var pre=[].slice.call(document.querySelectorAll('#before ~ .grid input[data-id^="a"],#before ~ .grid input[data-id^="b"],#before ~ .grid input[data-id^="c"],#before ~ .grid input[data-id^="d"],#before ~ .grid input[data-id^="e"]'));
+    var done=pre.filter(function(x){return x.checked;}).length;
+    var p=document.getElementById('prog'); if(p) p.textContent='Launch readiness: '+done+' of '+pre.length+' done';
+  }
+  boxes.forEach(function(x){x.checked=!!st[x.dataset.id];x.addEventListener('change',function(){st[x.dataset.id]=x.checked;save();count();});});
+  var r=document.getElementById('reset'),armed=false;
+  r.addEventListener('click',function(){
+    if(!armed){armed=true;r.textContent='Click again to clear';setTimeout(function(){armed=false;r.textContent='Reset ticks';},3000);return;}
+    st={};save();boxes.forEach(function(x){x.checked=false;});count();armed=false;r.textContent='Reset ticks';
+  });
+  count();
+})();
+</script>
+</body>
+</html>

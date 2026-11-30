@@ -10,6 +10,9 @@ ${site.name}'s growth notebook for ${site.company} (${origin}), built over one w
 I paired with Claude Code the whole way, sent work to agents in parallel, and switched to a real
 browser whenever agents hit a wall. The numbers here come from the session logs.
 
+The raw research is public: ${site.repo}/tree/main/docs/research (ads, keywords, creators, the site
+audit and the paid-ads research, each with its sources).
+
 ## Tools at a glance
 
 - **Claude Code** (Claude Opus 5.5): my pair for research and build, with 26 sub-agents run in parallel
