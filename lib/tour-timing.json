@@ -2,186 +2,186 @@
  {
   "text": "Hey, I'm Sarnavo. Decks are boring, so I made you a notebook instead.",
   "start": 0.0,
-  "end": 3.92
+  "end": 3.65
  },
  {
   "text": "Give me three minutes, and I'll show you how I think, not just what I wrote.",
-  "start": 4.42,
-  "end": 7.7
+  "start": 4.12,
+  "end": 7.86
  },
  {
   "text": "The first thing I did was play detective on Adaption itself.",
-  "start": 8.5,
-  "end": 11.89
+  "start": 8.61,
+  "end": 12.02
  },
  {
   "text": "Honestly, the base is strong. Good rankings, and you ship almost monthly.",
-  "start": 12.29,
-  "end": 16.68
+  "start": 12.4,
+  "end": 16.88
  },
  {
   "text": "But a lot of that work isn't getting seen.",
-  "start": 17.18,
-  "end": 20.14
+  "start": 17.35,
+  "end": 19.95
  },
  {
   "text": "I signed up like a new user and got lost in about a minute.",
-  "start": 20.44,
-  "end": 24.93
+  "start": 20.23,
+  "end": 24.11
  },
  {
   "text": "And AI search tools couldn't even read the homepage. It came back as a zero.",
-  "start": 25.23,
-  "end": 30.91
+  "start": 24.39,
+  "end": 28.58
  },
  {
   "text": "So the fixes on the right are boring on purpose. Small things I can ship in week one.",
-  "start": 31.41,
-  "end": 36.53
+  "start": 29.05,
+  "end": 33.16
  },
  {
-  "text": "Then paid ads, because that's where money talks.",
-  "start": 37.33,
-  "end": 41.55
+  "text": "Next up, paid ads, because that's where the money talks.",
+  "start": 33.91,
+  "end": 36.97
  },
  {
   "text": "I pulled every ad from Google's and LinkedIn's ad libraries.",
-  "start": 41.85,
-  "end": 46.41
+  "start": 37.25,
+  "end": 41.13
  },
  {
   "text": "Forty eight ads in a year, but only four this month. It felt like someone stopped pushing.",
-  "start": 46.72,
-  "end": 51.99
+  "start": 41.41,
+  "end": 46.27
  },
  {
   "text": "Then I did the same for Fireworks, Together, Baseten and CoreWeave.",
-  "start": 52.49,
-  "end": 58.58
+  "start": 46.74,
+  "end": 51.98
  },
  {
   "text": "My first pass only looked at thirty days. Wrong call.",
-  "start": 58.88,
-  "end": 62.75
+  "start": 52.26,
+  "end": 55.62
  },
  {
   "text": "The one year view shows who's actually committed, so I redid it.",
-  "start": 63.05,
-  "end": 66.81
+  "start": 55.9,
+  "end": 59.49
  },
  {
   "text": "The sneaky finding was Fireworks. They quietly pay creators like Santiago and Julia Turc.",
-  "start": 67.21,
-  "end": 74.01
+  "start": 59.86,
+  "end": 66.18
  },
  {
   "text": "On Google, Adaption bids on words like AI and learn AI. That's paying for students.",
-  "start": 74.51,
-  "end": 80.41
+  "start": 66.64,
+  "end": 73.52
  },
  {
-  "text": "Rivals bid on intent, like Predibase alternative. I'd chase OpenAI fine tuning users who need a new home.",
-  "start": 80.71,
-  "end": 87.83
+  "text": "The rivals bid on intent instead. I would go after OpenAI fine tuning users who need a new home.",
+  "start": 73.8,
+  "end": 80.01
  },
  {
   "text": "The chart sorts content by what it costs against how far it travels.",
-  "start": 88.33,
-  "end": 91.93
+  "start": 80.47,
+  "end": 84.21
  },
  {
   "text": "For creators, I checked real audience numbers on X, YouTube and LinkedIn, and ranked about thirty who really teach fine tuning.",
-  "start": 92.43,
-  "end": 100.2
+  "start": 84.68,
+  "end": 92.62
  },
  {
   "text": "Here's where it clicks. We cannot make all the content ourselves, and we shouldn't.",
-  "start": 101.0,
-  "end": 105.08
+  "start": 93.37,
+  "end": 97.33
  },
  {
   "text": "So our ad money goes behind what others already make.",
-  "start": 105.38,
-  "end": 108.98
+  "start": 97.61,
+  "end": 100.6
  },
  {
   "text": "And I only count a team once it's still using Adaption a week later. Signups lie.",
-  "start": 109.28,
-  "end": 113.28
+  "start": 100.88,
+  "end": 105.82
  },
  {
   "text": "I actually wrote a whole blueprint page, then deleted it. It said nothing this funnel didn't.",
-  "start": 113.68,
-  "end": 117.83
+  "start": 106.19,
+  "end": 111.13
  },
  {
   "text": "The experiments are the fun part.",
-  "start": 118.33,
-  "end": 119.92
+  "start": 111.59,
+  "end": 113.16
  },
  {
   "text": "Founders in one room, students with universities behind them, and a challenge that never repeats.",
-  "start": 120.12,
-  "end": 127.17
+  "start": 113.35,
+  "end": 120.14
  },
  {
   "text": "Each one has a number, so if it doesn't work, I kill it fast.",
-  "start": 127.47,
-  "end": 130.43
+  "start": 120.42,
+  "end": 123.71
  },
  {
   "text": "On tools, I leaned hard on AI, but with taste.",
-  "start": 130.93,
-  "end": 135.25
+  "start": 124.18,
+  "end": 127.17
  },
  {
   "text": "Claude Code as my pair, browser agents for the ad libraries, and Codex for the stickers.",
-  "start": 135.54,
-  "end": 143.02
+  "start": 127.45,
+  "end": 133.5
  },
  {
   "text": "And this voice? It's mine, cloned with an app I built called VocalCord.",
-  "start": 143.32,
-  "end": 147.32
+  "start": 133.78,
+  "end": 137.55
  },
  {
   "text": "I left questions for both teams too. I'd rather ask than assume.",
-  "start": 147.82,
-  "end": 151.66
+  "start": 138.01,
+  "end": 141.86
  },
  {
-  "text": "So, why me.",
-  "start": 152.46,
-  "end": 153.34
+  "text": "So, why me?",
+  "start": 142.61,
+  "end": 143.58
  },
  {
   "text": "I built all of this over a weekend, and honestly, it was fun.",
-  "start": 153.74,
-  "end": 156.54
+  "start": 143.95,
+  "end": 147.54
  },
  {
   "text": "I'm an engineer, so I know what makes engineers stop scrolling.",
-  "start": 156.84,
-  "end": 160.12
+  "start": 147.82,
+  "end": 153.13
  },
  {
   "text": "I'd rather test something small on Monday than polish a plan for a month.",
-  "start": 160.42,
-  "end": 163.92
+  "start": 153.41,
+  "end": 156.93
  },
  {
   "text": "I see huge potential in Adaption, and there's so much to do.",
-  "start": 164.32,
-  "end": 168.64
+  "start": 157.3,
+  "end": 160.59
  },
  {
   "text": "And I want to grow with it. That's the part that excites me most.",
-  "start": 168.94,
-  "end": 171.78
+  "start": 160.87,
+  "end": 164.31
  },
  {
   "text": "Thanks for listening. Flip through it yourself, I left notes everywhere.",
-  "start": 172.38,
-  "end": 176.38
+  "start": 164.87,
+  "end": 169.06
  }
 ]

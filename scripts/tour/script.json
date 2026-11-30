@@ -5,10 +5,11 @@
     "pronunciations": {
       "Baseten": "Base ten",
       "CoreWeave": "Core Weave",
-      "Predibase": "Predi base",
+      "Predibase": "Preddy base",
       "VocalCord": "Vocal Cord",
       "Turc": "Turk",
-      "Adaption": "Adaption"
+      "Adaption": "Adaption",
+      "Claude": "Clawd"
     }
   },
   "tone": "Warm and casual, like walking a friend through your notebook",
@@ -46,7 +47,7 @@
       "pause": 0.8
     },
     {
-      "text": "Then paid ads, because that's where money talks.",
+      "text": "Next up, paid ads, because that's where the money talks.",
       "pause": 0.3
     },
     {
@@ -78,7 +79,7 @@
       "pause": 0.3
     },
     {
-      "text": "Rivals bid on intent, like Predibase alternative. I'd chase OpenAI fine tuning users who need a new home.",
+      "text": "The rivals bid on intent instead. I would go after OpenAI fine tuning users who need a new home.",
       "pause": 0.5
     },
     {
@@ -134,7 +135,7 @@
       "pause": 0.8
     },
     {
-      "text": "So, why me.",
+      "text": "So, why me?",
       "pause": 0.4
     },
     {

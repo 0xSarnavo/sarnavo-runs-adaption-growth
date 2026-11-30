@@ -19,7 +19,7 @@ out = [{"text": l["text"], "start": round(l["start"], 2), "end": round(l["end"],
 json.dump(out, open(os.path.join(root, "lib/tour-timing.json"), "w"), indent=1, ensure_ascii=False)
 os.makedirs(os.path.join(root, "public/tour"), exist_ok=True)
 subprocess.run(
-    ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "aac", "-b:a", "96k", "-ac", "1",
+    ["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "aac", "-b:a", "128k", "-ac", "1",
      os.path.join(root, "public/tour/voiceover.m4a")],
     check=True,
 )
