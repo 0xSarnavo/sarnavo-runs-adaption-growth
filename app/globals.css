@@ -68,6 +68,21 @@ body {
   scale: min(tan(atan2(100cqw, var(--cw))), tan(atan2(100cqh, var(--ch))), 1.5);
 }
 
+/* While the tour's camera holds the book zoomed in (components/tour.tsx), the book lies flat. Chrome
+   draws a 3D layer at its normal size whatever the zoom, so zoomed text would come out stretched and
+   soft. The tour zooms back out before any page turns, so turns and covers keep their 3D. */
+[data-zoomed] [data-book-frame] {
+  perspective: none !important;
+}
+[data-zoomed] [data-book] {
+  transform: none !important;
+}
+
+/* A reload that reopens the book hides it until it's open (lib/book-state.ts). */
+html[data-reopen] .canvas {
+  visibility: hidden;
+}
+
 @media (orientation: portrait) {
   .canvas {
     --cw: 420px;

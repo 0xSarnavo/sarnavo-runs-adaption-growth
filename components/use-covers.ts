@@ -155,6 +155,10 @@ export function useCovers({
     showBack: moving === "back" || (!single && stage === "back"),
     frontReplica,
     backReplica,
+    /** Put the covers straight where `next` has them, no swing. Call with the matching stage change. */
+    settle(next: Stage) {
+      setShownStage(next);
+    },
     /** Call first in input handlers: true means a cover is swinging and the step will replay when it lands. */
     defer(step: 1 | -1) {
       if (!busy.current) return false;

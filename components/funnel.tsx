@@ -13,7 +13,7 @@ const inset = (i: number) => i * 7; // % cut from each side at the top of band i
 
 function Down() {
   return (
-    <svg aria-hidden viewBox="0 0 16 18" className="mx-auto my-[4px] block h-[16px] w-[14px] text-ink/60">
+    <svg aria-hidden viewBox="0 0 16 18" className="mx-auto my-[2px] block h-[16px] w-[14px] text-ink/60">
       <path d="M8 1v14M3 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -51,7 +51,7 @@ function Circled({ text, word }: { text: string; word: string }) {
 export function Funnel({ className }: { className?: string }) {
   return (
     <figure className={cn("font-pen", className)}>
-      <div className="rounded-[6px] border-[1.5px] border-dashed border-ink/40 px-[10px] py-[7px]">
+      <div className="rounded-[6px] border-[1.5px] border-dashed border-ink/40 px-[10px] py-[6px]">
         <p className="font-hand text-[17px] font-bold leading-none">Content others make, we run as ads</p>
         <p className="mt-[6px] flex flex-wrap gap-[5px]">
           {funnelFeed.map((f) => (
@@ -69,7 +69,7 @@ export function Funnel({ className }: { className?: string }) {
           return (
             <li
               key={f.stage}
-              className={cn("py-[7px] text-center phone:py-[6px]", band[i])}
+              className={cn("py-[6px] text-center", band[i])}
               style={{
                 clipPath: `polygon(${a}% 0, ${100 - a}% 0, ${100 - b}% 100%, ${b}% 100%)`,
                 paddingInline: `${b + 3}%`,
@@ -92,7 +92,7 @@ export function Funnel({ className }: { className?: string }) {
         <p className="mx-auto w-fit rounded-full bg-ink px-[12px] py-[5px] font-hand text-[17px] font-bold leading-none text-[#f2ebdd]">
           Count only: active after 7 days
         </p>
-        <p className="mt-[10px] text-center font-hand text-[19px] font-bold leading-none">
+        <p className="mt-[8px] text-center font-hand text-[19px] font-bold leading-none">
           <Circled text={funnelGoal} word="$1M ARR" />
         </p>
         {/* "Shut up and take my money" beside the $1M pipeline goal, in the blank space right of the pill. */}

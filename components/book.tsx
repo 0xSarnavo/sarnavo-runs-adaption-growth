@@ -1,7 +1,7 @@
 "use client";
 
 import { MotionConfig, motion, useReducedMotion, useSpring } from "motion/react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useServerInsertedHTML } from "next/navigation";
 import {
   createContext,
   use,
@@ -18,6 +18,7 @@ import {
 import { BackCover, CoverShadow, FrontCover } from "@/components/book-cover";
 import { StickyNotes } from "@/components/sticky-notes";
 import { useCovers, type Stage } from "@/components/use-covers";
+import { readBookState, reopenScript, saveBookState } from "@/lib/book-state";
 import { cn } from "@/lib/cn";
 import { sections } from "@/lib/content";
 import { isSinglePage, PORTRAIT, Turner, type Pos, type TurnerHooks } from "@/lib/turner";
@@ -138,6 +139,31 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     page: () => pagesRef.current?.querySelector<HTMLElement>("[data-current]") ?? null,
     onLanded: (step) => go(step),
   });
+
+  // A reload reopens the book where this tab left it, with no cover swing; a new visit starts closed.
+  // The section comes from the URL, the store adds the phone page and whether the book was open.
+  // The script ahead of the book's HTML hides it until this has run (data-reopen), so the closed
+  // cover never shows first. It goes in the first page load only.
+  const reopenSent = useRef(false);
+  useServerInsertedHTML(() => {
+    if (reopenSent.current) return null;
+    reopenSent.current = true;
+    return <script dangerouslySetInnerHTML={{ __html: reopenScript }} />;
+  });
+  useLayoutEffect(() => {
+    document.documentElement.removeAttribute("data-reopen");
+    const saved = readBookState();
+    const turner = turnerRef.current;
+    if (!saved || saved.stage === "front" || !turner) return;
+    const spread = turner.pos.spread;
+    const chunk = saved.spread === spread && saved.chunk < pageCounts[spread] ? saved.chunk : 0;
+    turner.set({ spread, chunk });
+    covers.settle(saved.stage);
+    setStage(saved.stage);
+    // Once, on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => saveBookState({ stage, ...pos }), [stage, pos]);
 
   // The first time the book opens, lift the next page's corner once to show it turns; after
   // that, lift it again whenever the book has been left alone for a while.
@@ -260,6 +286,7 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     <TurnContext value={go}>
       <MotionConfig reducedMotion="user">
         <div
+          data-book-frame
           className="absolute left-[90px] top-[50px] h-[760px] w-[1100px] phone:left-[10px] phone:top-[46px] phone:h-[680px] phone:w-[400px]"
           style={{ perspective: 3600 }}
         >

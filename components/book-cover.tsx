@@ -80,48 +80,66 @@ export function FrontCover({
   // Past halfway the notes it carries are seen from behind; --flip turns them back so they read.
   const flip = useTransform(angle, (a) => (a < -90 ? -1 : 1));
   return (
-    <motion.div
-      role="button"
-      tabIndex={interactive ? 0 : -1}
-      aria-label={label}
-      aria-hidden={!interactive}
-      onClick={interactive ? onActivate : undefined}
-      onKeyDown={(e) => interactive && activateOnKey(e, onActivate)}
-      onPointerEnter={() => onHover?.(true)}
-      onPointerLeave={() => onHover?.(false)}
-      className={cn(
-        "group absolute inset-y-0 left-1/2 w-1/2 origin-left outline-none phone:left-0 phone:w-full",
-        interactive ? "cursor-pointer" : "pointer-events-none",
-        !visible && "invisible",
-      )}
-      style={{ rotateY: angle, transformStyle: "preserve-3d" }}
-    >
+    <>
       <motion.div
-        className="leather board absolute inset-0 overflow-hidden rounded-l-[5px] rounded-r-[16px] outline-offset-4 [backface-visibility:hidden] group-focus-visible:outline-2 group-focus-visible:outline-white/70"
-        style={{ transform: `translateZ(${THICK}px)`, opacity }}
+        role="button"
+        tabIndex={interactive ? 0 : -1}
+        aria-label={label}
+        aria-hidden={!interactive}
+        onClick={interactive ? onActivate : undefined}
+        onKeyDown={(e) => interactive && activateOnKey(e, onActivate)}
+        onPointerEnter={() => onHover?.(true)}
+        onPointerLeave={() => onHover?.(false)}
+        className={cn(
+          "group absolute inset-y-0 left-1/2 w-1/2 origin-left outline-none phone:left-0 phone:w-full",
+          interactive ? "cursor-pointer" : "pointer-events-none",
+          !visible && "invisible",
+        )}
+        style={{ rotateY: angle, transformStyle: "preserve-3d" }}
       >
-        <Spine hinge="left" />
-        <Shade wash={outside} />
+        <motion.div
+          className="leather board absolute inset-0 overflow-hidden rounded-l-[5px] rounded-r-[16px] outline-offset-4 [backface-visibility:hidden] group-focus-visible:outline-2 group-focus-visible:outline-white/70"
+          style={{ transform: `translateZ(${THICK}px)`, opacity }}
+        >
+          <Spine hinge="left" />
+          <Shade wash={outside} />
+        </motion.div>
+        <motion.div
+          className="absolute inset-0 overflow-hidden rounded-l-[16px] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          style={{ opacity }}
+        >
+          <div className="leather board absolute inset-y-0 left-0 w-[200%] rounded-[16px] p-[14px] phone:hidden">
+            <div ref={replica} className="paper book-pages snapshot relative h-full rounded-[3px]" />
+          </div>
+          <Endpaper hinge="right" className="hidden phone:block" />
+          <Shade wash={inside} />
+        </motion.div>
+        <Edge raised opacity={opacity} />
+        {/* Just under the inner face, with the pages it carries. */}
+        <motion.div
+          className="absolute inset-0 phone:hidden"
+          style={{ transform: "translateZ(-1px)", "--flip": flip } as MotionStyle}
+        >
+          {children}
+        </motion.div>
       </motion.div>
+      {/* Notes stuck on the outside of the cover (the start card in components/tour.tsx) are portaled
+          into this slot. It turns with the cover but sits outside the cover's button, so a card's own
+          fields and buttons stay reachable; between them the cover still takes the click. */}
       <motion.div
-        className="absolute inset-0 overflow-hidden rounded-l-[16px] [backface-visibility:hidden] [transform:rotateY(180deg)]"
-        style={{ opacity }}
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-1/2 w-1/2 origin-left phone:left-0 phone:w-full",
+          !visible && "invisible",
+        )}
+        style={{ rotateY: angle, transformStyle: "preserve-3d" }}
       >
-        <div className="leather board absolute inset-y-0 left-0 w-[200%] rounded-[16px] p-[14px] phone:hidden">
-          <div ref={replica} className="paper book-pages snapshot relative h-full rounded-[3px]" />
-        </div>
-        <Endpaper hinge="right" className="hidden phone:block" />
-        <Shade wash={inside} />
+        <motion.div
+          data-cover-slot
+          className="absolute inset-0 flex items-center justify-center pl-[30px] [backface-visibility:hidden]"
+          style={{ transform: `translateZ(${THICK}px)`, opacity }}
+        />
       </motion.div>
-      <Edge raised opacity={opacity} />
-      {/* Just under the inner face, with the pages it carries. */}
-      <motion.div
-        className="absolute inset-0 phone:hidden"
-        style={{ transform: "translateZ(-1px)", "--flip": flip } as MotionStyle}
-      >
-        {children}
-      </motion.div>
-    </motion.div>
+    </>
   );
 }
 

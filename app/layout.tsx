@@ -30,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${caveat.variable} ${pen.variable} ${marker.variable} ${sacramento.variable} ${yellowtail.variable} antialiased`}
       style={noteLabels}
+      // The book's reopen script (lib/book-state.ts) may mark <html> before React hydrates.
+      suppressHydrationWarning
     >
       <body className="h-dvh overflow-hidden font-hand">
         <div className="stage">

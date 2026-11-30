@@ -367,7 +367,7 @@ function ContentSpread() {
             className="-bottom-[22px] right-[48px] w-[118px] rotate-[3deg] phone:bottom-[28px] phone:right-[8px]"
           />
           {/* Set one size smaller, like the Day 1 fixes, so it fits under the funnel. */}
-          <ol className="mt-[6px] flex flex-col gap-[5px]">
+          <ol className="mt-[6px] flex flex-col gap-[3px]">
             {experiments.map((e, i) => (
               <Line
                 key={e.label}
@@ -406,7 +406,7 @@ function ContentSpread() {
               <Face src={ultron} name="Ultron" crossed />, you get it, right?
             </Said>
             <Said n={3}>
-              Instead of telling, I run it small first, then write it up (ironic, I mostly wrote here){" "}
+              Instead of telling, I run it small first, then write it up (I mostly wrote here){" "}
               <Face src={palpatine} name="Ironic." />
             </Said>
           </ol>

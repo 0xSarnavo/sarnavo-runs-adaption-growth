@@ -1,17 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { tourCues, tourLines, type TourCue, type TourTarget } from "@/lib/tour";
 
-// The auto tour. While the book lies closed, a card asks the viewer's name and how they want to
-// read it: flip through themselves, or a three-minute walkthrough in Sarnavo's own (cloned) voice.
+// The auto tour. While the book lies closed, a card on its cover asks the viewer's name and how
+// they want to read it: flip through themselves, or a three-minute walkthrough in Sarnavo's own
+// (cloned) voice.
 // The walkthrough opens the book, turns the pages and moves a camera over each section in time
 // with the voiceover, with captions. Pages turn through the same arrow-key path a reader uses, so
-// every turn looks and behaves as usual. The camera wraps the whole book; the cards, captions and
+// every turn looks and behaves as usual. The camera wraps the whole book; the captions and
 // controls sit outside it, so they never zoom.
 
-type Mode = "ask" | "manual" | "tour" | "done" | null;
+type Mode = "manual" | "tour" | "done" | null;
+
+/** The viewer's name, kept in this browser so it's still there on a reload or a later visit. */
+const NAME_KEY = "viewer-name";
+function savedName() {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? "";
+  } catch {
+    return ""; // the server, or storage blocked
+  }
+}
 
 const press = (key: "ArrowRight" | "ArrowLeft") => window.dispatchEvent(new KeyboardEvent("keydown", { key }));
 const isPhone = () => window.matchMedia("(orientation: portrait)").matches;
@@ -34,25 +46,24 @@ export function Tour({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const run = useRef(0);
   const fired = useRef(new Set<number>());
-  const [mode, setMode] = useState<Mode>("ask");
-  const [name, setName] = useState("");
+  const [mode, setMode] = useState<Mode>(null);
+  // The card isn't drawn until after hydration (it waits for the cover slot), so this can't mismatch.
+  const [name, setName] = useState(savedName);
   const [line, setLine] = useState(-1);
   const [paused, setPaused] = useState(false);
   const [hint, setHint] = useState(false);
-
-  // The card only belongs on the closed book: opening it by hand puts the card away.
-  useEffect(() => {
-    if (mode !== "ask") return;
-    const id = setInterval(() => {
-      if (!frontCoverUp()) setMode(null);
-    }, 400);
-    return () => clearInterval(id);
-  }, [mode]);
+  // The start card sits on the closed front cover, so it moves, tilts and lifts with the book.
+  // The slot is on the front cover's outside (components/book-cover.tsx), there once the book mounts.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a portal target, read from the DOM after mount
+  useEffect(() => setSlot(document.querySelector<HTMLElement>("[data-cover-slot]")), []);
 
   /** Move the camera so `s`, `x`, `y` map the book onto the screen (origin top left). */
   function aim(s: number, x: number, y: number) {
     const el = camera.current;
     if (!el) return;
+    // Zoomed in, the book lies flat so its text stays sharp (globals.css, [data-zoomed]).
+    el.toggleAttribute("data-zoomed", s > 1);
     el.style.transition = `transform ${reducedMotion() ? 0.01 : 1.5}s cubic-bezier(0.65, 0, 0.35, 1)`;
     el.style.transform = s === 1 && x === 0 && y === 0 ? "" : `translate(${x}px, ${y}px) scale(${s})`;
   }
@@ -222,40 +233,51 @@ export function Tour({ children }: { children: ReactNode }) {
       {/* Captions are drawn below, from the same script. */}
       <audio ref={audio} src="/tour/voiceover.m4a" preload="auto" onEnded={() => stop("done")} />
 
-      {mode === "ask" && (
-        <form
-          onSubmit={(e) => start("tour", e)}
-          className="fixed right-[max(24px,calc(50%-640px))] top-1/2 z-50 w-[300px] -translate-y-1/2 rotate-[1.5deg] rounded-[4px] bg-[#fbf7ee] px-[22px] pb-[20px] pt-[18px] text-ink shadow-[0_18px_40px_-10px_rgb(0_0_0/0.6)] phone:inset-x-[16px] phone:bottom-[18px] phone:top-auto phone:w-auto phone:translate-y-0 phone:rotate-0"
-        >
-          <span aria-hidden className="absolute -top-[10px] left-1/2 h-[22px] w-[90px] -translate-x-1/2 rotate-[-3deg] bg-white/60" />
-          <p className="font-marker text-[22px] leading-tight">Before you open it</p>
-          <label className="mt-[12px] block font-hand text-[19px] font-bold leading-none" htmlFor="viewer-name">
-            What&rsquo;s your name?
-          </label>
-          <input
-            id="viewer-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="given-name"
-            placeholder="Your name"
-            className="mt-[8px] w-full border-b-2 border-ink/30 bg-transparent pb-[4px] font-pen text-[18px] outline-none placeholder:text-ink/35 focus:border-marker"
-          />
-          <button
-            type="submit"
-            className="mt-[16px] w-full rounded-full bg-ink px-[14px] py-[9px] text-left font-hand text-[19px] font-bold leading-tight text-[#f2ebdd]"
+      {/* On the front cover, so it shows whenever the book lies closed on it (and swings away with it). */}
+      {mode !== "tour" &&
+        slot &&
+        createPortal(
+          <form
+            onSubmit={(e) => start("tour", e)}
+            className="pointer-events-auto relative w-[320px] -translate-y-[24px] rotate-[-1.5deg] rounded-[4px] bg-[#fbf7ee] px-[24px] pb-[22px] pt-[20px] text-ink shadow-[0_14px_28px_-10px_rgb(0_0_0/0.7)] transition-opacity duration-500 starting:opacity-0 phone:w-[300px]"
           >
-            &#9654; Walk me through it
-            <span className="block font-pen text-[13px] font-normal opacity-75">3 minutes, in my own (cloned) voice</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => start("manual", e)}
-            className="mt-[8px] w-full rounded-full border-2 border-ink/70 px-[14px] py-[8px] text-left font-hand text-[19px] font-bold leading-tight"
-          >
-            I&rsquo;ll flip through myself
-          </button>
-        </form>
-      )}
+            <span aria-hidden className="absolute -top-[10px] left-1/2 h-[22px] w-[90px] -translate-x-1/2 rotate-[-3deg] bg-white/60" />
+            <p className="font-marker text-[22px] leading-tight">Before you open it</p>
+            <label className="mt-[12px] block font-hand text-[19px] font-bold leading-none" htmlFor="viewer-name">
+              What&rsquo;s your name?
+            </label>
+            <input
+              id="viewer-name"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                try {
+                  localStorage.setItem(NAME_KEY, e.target.value);
+                } catch {}
+              }}
+              autoComplete="given-name"
+              // Arrow keys move the caret here; they mustn't reach the book's page-turn keys.
+              onKeyDown={(e) => e.key.startsWith("Arrow") && e.stopPropagation()}
+              placeholder="Your name"
+              className="mt-[8px] w-full border-b-2 border-ink/30 bg-transparent pb-[4px] font-pen text-[18px] outline-none select-text placeholder:text-ink/35 focus:border-marker"
+            />
+            <button
+              type="submit"
+              className="mt-[16px] w-full rounded-full bg-ink px-[14px] py-[9px] text-left font-hand text-[19px] font-bold leading-tight text-[#f2ebdd]"
+            >
+              &#9654; Walk me through it
+              <span className="block font-pen text-[13px] font-normal opacity-75">3 minutes, in my own (cloned) voice</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => start("manual", e)}
+              className="mt-[8px] w-full rounded-full border-2 border-ink/70 px-[14px] py-[8px] text-left font-hand text-[19px] font-bold leading-tight"
+            >
+              I&rsquo;ll flip through myself
+            </button>
+          </form>,
+          slot,
+        )}
 
       {mode === "manual" && hint && (
         <p className="pointer-events-none fixed bottom-[24px] left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink/90 px-[16px] py-[8px] font-hand text-[18px] text-[#f2ebdd] shadow-lg phone:bottom-[64px] phone:w-[calc(100%-32px)] phone:text-center">

@@ -250,7 +250,7 @@ export const funnelScale = "Months 2\u20133: double what hits these costs, cut t
 export const experiments = [
   {
     label: "IRL spaces",
-    line: "AI founders and AI leaders first, plus ML engineers, in San Francisco, New York, London, Bengaluru, podcasts and reviews on site",
+    line: "AI founders and AI leaders first, plus ML engineers, in San Francisco, New York, London, Bengaluru (roundtables, podcasts, fun challenges, honest reviews of the latest feature or update)",
     win: "at least 2 qualified leads an event, 1 at worst",
   },
   {
