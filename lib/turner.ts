@@ -43,6 +43,14 @@ type Turn = {
   next?: () => void;
 };
 
+/** What the turner tells the book. */
+export type TurnerHooks = {
+  /** The open page changed. `passing`: a page flipped past on the way to a bookmark. */
+  commit: (to: Pos, passing: boolean) => void;
+  /** A press (key, pager button or tap) that waited for a turn to land: send it through again. */
+  replay: (dir: 1 | -1) => void;
+};
+
 type Drag = {
   id: number;
   x: number;
@@ -69,6 +77,10 @@ const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
 const NOTE_ROOM = 64;
 /** A corner held down this long without moving is set down on release instead of turned. */
 const HOLD_MS = 350;
+/** Presses that can wait for the page turning now; more are dropped, so mashing doesn't run on. */
+const MAX_QUEUED = 2;
+/** A page turned for a press that waited: as quick as the slowest flip through to a bookmark. */
+const CHAIN_MS = 620;
 
 export class Turner {
   pos: Pos;
@@ -81,15 +93,19 @@ export class Turner {
   private hinted = false;
   /** When someone last touched the book or a page last turned (performance.now()). */
   private lastActive = 0;
+  /** Presses made while a page turned by itself, played once it lands (oldest first). */
+  private queue: (1 | -1)[] = [];
+  /** True while a waiting press is replayed, so its turn runs at CHAIN_MS. */
+  private chaining = false;
 
   /**
    * @param pageCounts phone pages per section, in order
-   * @param onCommit holds what to call when the open page changes
+   * @param hooks holds what to call back into the book
    */
   constructor(
     pos: Pos,
     private pageCounts: number[],
-    private onCommit: { current: (to: Pos, passing: boolean) => void },
+    private hooks: { current: TurnerHooks },
   ) {
     this.pos = pos;
   }
@@ -116,12 +132,19 @@ export class Turner {
     this.active();
     const t = this.turn;
     if (t?.kind === "drag") return true;
+    // A page already turning by itself plays out; the press waits and is replayed when it lands.
+    // A flip through to a bookmark stops at the page turning now.
+    if (t?.kind === "auto" && animate) {
+      t.next = undefined;
+      if (this.queue.length < MAX_QUEUED) this.queue.push(dir);
+      return true;
+    }
     // A corner already lifted the same way just carries on over.
     if (t?.kind === "peek" && t.dir === dir) {
       this.release(t, true);
       return true;
     }
-    this.finish();
+    this.flatten();
     const to = this.neighbour(this.pos, dir);
     if (!to) return false;
     this.turnTo(to, dir, animate);
@@ -135,7 +158,8 @@ export class Turner {
   jump(to: Pos, animate: boolean) {
     this.active();
     this.finish();
-    const at = this.pos;
+    // The spread shows whole in landscape: a phone page left over from portrait doesn't count.
+    const at = isSinglePage() ? this.pos : { spread: this.pos.spread, chunk: 0 };
     if (at.spread === to.spread && at.chunk === to.chunk) return;
     const dir = to.spread > at.spread || (to.spread === at.spread && to.chunk > at.chunk) ? 1 : -1;
     const path: Pos[] = [];
@@ -162,9 +186,31 @@ export class Turner {
     this.lastActive = performance.now();
   }
 
-  /** Jump any turn in progress to its end. */
+  /** Jump any turn in progress to its end, and drop presses waiting for it. */
   finish() {
+    this.queue.length = 0;
+    this.flatten();
+  }
+
+  /**
+   * Jump any turn in progress to its end. Presses waiting for it go with it (end()), but with
+   * nothing turning the queue stays, so a replayed press keeps the ones behind it.
+   */
+  private flatten() {
     if (this.turn) this.end(this.turn);
+  }
+
+  /**
+   * A pointer moved over the book with no button held. If it still had a drag going, the
+   * release happened off the book and never arrived: drop the drag and set its page down.
+   */
+  dropStale(pointerId: number) {
+    const d = this.drag;
+    if (!d || d.id !== pointerId) return;
+    this.drag = null;
+    this.pressed = false;
+    if (d.turn) this.release(d.turn, false);
+    else this.wake();
   }
 
   /** Mark the pages showing, so their content animations run. Phones show one page at a time. */
@@ -190,6 +236,12 @@ export class Turner {
     if (document.hidden || performance.now() - this.lastActive < idle) return;
     this.active();
     this.lift();
+  }
+
+  /** A lifted corner's goal moved: start it easing again if it was resting. */
+  private wake() {
+    const t = this.turn;
+    if (t?.kind === "peek" && !t.stop) this.follow(t, () => this.peekGoal(t));
   }
 
   private lift() {
@@ -224,10 +276,11 @@ export class Turner {
     if (t && t.kind !== "peek") return;
     if (!zone || (t && (t.dir !== zone.dir || (t.sheet.cy === 0) !== zone.top))) {
       this.peekTarget = null;
+      this.wake();
       return;
     }
     this.peekTarget = q;
-    if (t) return;
+    if (t) return this.wake();
     const to = this.neighbour(this.pos, zone.dir);
     if (!to) return;
     const nt = this.begin(this.pos, to, zone.dir, "peek", zone.top);
@@ -237,7 +290,9 @@ export class Turner {
 
   /** The pointer left the book: set down a lifted corner. */
   leave() {
-    if (!this.drag) this.peekTarget = null;
+    if (this.drag) return;
+    this.peekTarget = null;
+    this.wake();
   }
 
   /**
@@ -248,8 +303,14 @@ export class Turner {
   down(e: PointerInfo, canTurn: boolean): boolean {
     const q = this.toBook(e);
     if (!q) return false;
+    // One pointer at a time: a second finger is ignored while the first holds a page. The same
+    // pointer going down again lost its release (let go off the book), so that drag is dropped.
+    if (this.drag) {
+      if (this.drag.id !== e.pointerId && (this.drag.turn || this.pressed)) return false;
+      this.dropStale(this.drag.id);
+    }
     this.active();
-    if (this.turn?.kind === "auto") this.finish();
+    // A page turning by itself keeps going: a tap queues behind it (up()), a drag takes over (move()).
     this.drag = {
       id: e.pointerId,
       x: e.clientX,
@@ -290,6 +351,7 @@ export class Turner {
         peek.stop?.();
         peek.stop = undefined;
         peek.kind = "drag";
+        this.promote(peek);
         d.turn = peek;
         d.P0 = { ...peek.P };
         d.start = q;
@@ -305,6 +367,7 @@ export class Turner {
         const h = this.parts?.pages.offsetHeight ?? 0;
         const t = this.begin(this.pos, to, dir, "drag", d.start.y < h / 2);
         if (!t) return false;
+        this.promote(t);
         d.turn = t;
         d.P0 = { ...t.P };
         // A swipe from anywhere carries the corner further than the finger moves.
@@ -334,6 +397,7 @@ export class Turner {
     this.drag = null;
     const held = this.pressed && e.timeStamp - d.t0 > HOLD_MS;
     this.pressed = false;
+    this.wake();
 
     const t = d.turn;
     if (t) {
@@ -371,7 +435,7 @@ export class Turner {
   /** `passing`: a page flipped on the way to a bookmark, not where the reader stops. */
   private commit(to: Pos, passing = false) {
     this.pos = to;
-    this.onCommit.current(to, passing);
+    this.hooks.current.commit(to, passing);
   }
 
   private neighbour(p: Pos, step: 1 | -1): Pos | null {
@@ -421,23 +485,51 @@ export class Turner {
    * this page is flipped on the way somewhere else and `next` turns the following one.
    */
   private turnTo(to: Pos, dir: 1 | -1, animate: boolean, ms?: number, next?: () => void) {
-    this.finish();
+    this.flatten();
     const t = animate ? this.begin(this.pos, to, dir, "auto", false) : null;
-    this.commit(to, !!(t && next));
+    const passing = !!(t && next);
+    this.commit(to, passing);
     if (!t) return;
     t.committed = true;
     t.next = next;
+    this.promote(t);
     this.tween(
       t,
-      ms ?? (t.sheet.spread ? 950 : 800),
+      ms ?? (this.chaining ? CHAIN_MS : t.sheet.spread ? 950 : 800),
       easeTurn,
       (v) => (t.P = cornerOnArc(t.sheet, dir === 1 ? v : 1 - v)),
       () => {
+        const then = t.next;
         t.next = undefined;
-        this.end(t);
-        next?.();
+        this.end(t, true);
+        if (then) return then();
+        // A flip through to a bookmark that a press cut short: the reader stays on this page.
+        if (passing) this.commit(this.pos);
+        this.drain();
       },
     );
+  }
+
+  /** A turn landed: replay the oldest press that waited for it. */
+  private drain() {
+    const dir = this.queue.shift();
+    if (!dir) return;
+    this.chaining = true;
+    this.hooks.current.replay(dir);
+    this.chaining = false;
+    // It closed the book, or found no page to turn: the rest of the presses go with it.
+    if (this.turn?.kind !== "auto") this.queue.length = 0;
+  }
+
+  /**
+   * While a page really moves (turning by itself or held), its sheet and the turn's shadows get
+   * their own layers, so each frame redraws those and not the whole book. Never at rest: a layer
+   * is drawn at the canvas's size and stretched, which softens text. end() takes them away.
+   */
+  private promote(t: Turn) {
+    const parts = this.parts;
+    if (!parts) return;
+    for (const el of [t.front, t.back, parts.bare, parts.cast, parts.shade]) el.style.willChange = "transform";
   }
 
   /** Fold up the corner under a pointer that just went down on it. */
@@ -477,6 +569,7 @@ export class Turner {
   /** Let go of a held or lifted corner: finish the turn, or lay the sheet back down. */
   private release(t: Turn, complete: boolean) {
     t.kind = "auto";
+    this.promote(t);
     if (complete && !t.committed) {
       this.commit(t.to);
       t.committed = true;
@@ -496,7 +589,10 @@ export class Turner {
           y: from.y + (goal.y - from.y) * v + up * 0.12 * t.sheet.w * span * Math.sin(Math.PI * v),
         };
       },
-      () => this.end(t),
+      () => {
+        this.end(t, true);
+        this.drain();
+      },
     );
   }
 
@@ -607,11 +703,16 @@ export class Turner {
     parts.shadeStrip.style.transform = `${at} rotate(${f.angle + Math.PI}rad) translateY(-50%)`;
   }
 
-  /** Put the pages back flat. Which section shows is up to `pos` (through the book's render). */
-  private end(t: Turn) {
+  /**
+   * Put the pages back flat. Which section shows is up to `pos` (through the book's render).
+   * Unless the turn `landed` by itself, presses waiting for it are dropped.
+   */
+  private end(t: Turn, landed = false) {
+    if (!landed) this.queue.length = 0;
     t.stop?.();
     t.stop = undefined;
     for (const face of [...t.under, t.front, t.back]) {
+      face.style.willChange = "";
       face.style.visibility = "";
       face.style.zIndex = "";
       face.style.clipPath = "";
@@ -621,6 +722,7 @@ export class Turner {
       delete face.dataset.turning;
     }
     if (this.parts) {
+      for (const el of [this.parts.bare, this.parts.cast, this.parts.shade]) el.style.willChange = "";
       this.parts.paperBack.style.display = "";
       this.parts.layers.style.display = "";
       delete this.parts.pages.dataset.turnNote;
@@ -655,7 +757,10 @@ export class Turner {
     t.stop = () => cancelAnimationFrame(raf);
   }
 
-  /** Ease a lifted corner toward `target`; when it returns null, set the corner down. */
+  /**
+   * Ease a lifted corner toward `target`; when it returns null, set the corner down. Once the
+   * corner gets there it rests (no frames run) until wake() starts it again.
+   */
   private follow(t: Turn, target: () => Pt | null) {
     t.stop?.();
     let raf = 0;
@@ -663,11 +768,18 @@ export class Turner {
       const goal = target();
       const rest = cornerAt(t.sheet, t.dir === 1 ? 0 : 1);
       const to = goal ?? rest;
+      const from = t.P;
       t.P = { x: t.P.x + (to.x - t.P.x) * 0.2, y: t.P.y + (to.y - t.P.y) * 0.2 };
       this.draw(t);
       if (!goal && Math.hypot(t.P.x - rest.x, t.P.y - rest.y) < 0.75) {
         t.stop = undefined;
         this.end(t);
+        return;
+      }
+      // Within 0.5px of the goal (each frame closes a fifth of the gap), or held back as far as
+      // the paper reaches (draw() clamps it): rest there.
+      if (goal && Math.hypot(t.P.x - from.x, t.P.y - from.y) < 0.1) {
+        t.stop = undefined;
         return;
       }
       raf = requestAnimationFrame(frame);

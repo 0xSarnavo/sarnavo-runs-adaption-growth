@@ -62,7 +62,7 @@ const pct = (n: number) => `${n * 100}%`;
 export function ContentMap({ className }: { className?: string }) {
   return (
     <figure className={cn("w-[430px] phone:[zoom:0.78]", className)}>
-      <div className="relative ml-[4px] h-[192px] border-b-[1.5px] border-l-[1.5px] border-ink/60">
+      <div className="relative ml-[4px] h-[166px] border-b-[1.5px] border-l-[1.5px] border-ink/60">
         {/* Axis arrowheads and names: reach goes up, cost falls from left to right. */}
         <span aria-hidden className="absolute -left-[5.5px] -top-[8px] text-[9px] leading-none text-ink/60">&#9650;</span>
         <span aria-hidden className="absolute -bottom-[5.5px] -right-[7px] text-[9px] leading-none text-ink/60">&#9654;</span>

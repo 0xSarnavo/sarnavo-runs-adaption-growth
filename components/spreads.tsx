@@ -1,9 +1,16 @@
 import Image, { type StaticImageData } from "next/image";
 import { Fragment, type ReactNode } from "react";
 import bean from "@/assets/stickers/bean.png";
+import challenge from "@/assets/stickers/challenge-wide.png";
+import drake from "@/assets/stickers/drake-wide.png";
 import fixes from "@/assets/stickers/fixes.png";
+import hardcore from "@/assets/stickers/hardcore.png";
+import ironic from "@/assets/stickers/ironic.png";
 import magnifier from "@/assets/stickers/magnifier.png";
 import planes from "@/assets/stickers/planes.png";
+import thisIsFine from "@/assets/stickers/this-is-fine.png";
+import ultron from "@/assets/stickers/ultron.png";
+import vision from "@/assets/stickers/vision.png";
 import { AdaptionSticker } from "./adaption-sticker";
 import { WithLogos } from "./program-logos";
 import { ContentMap } from "./content-map";
@@ -16,11 +23,13 @@ import {
   adsToday,
   areas,
   creatorMarketing,
+  delusionalOptimism,
   experiments,
   great,
   googleKeywords,
   rivalAds,
   sections,
+  teamQuestions,
 } from "@/lib/content";
 
 // The notebook's content: one two-page spread per section, in the same order as `sections`.
@@ -161,7 +170,7 @@ function FindingsSpread() {
                 {i === 2 && (
                   <Sticker
                     src={planes}
-                    className="-top-[62px] right-[8px] w-[84px] rotate-[-6deg] phone:-top-[16px] phone:left-[100px] phone:right-auto phone:w-[54px]"
+                    className="-top-[62px] right-[8px] w-[84px] rotate-[-6deg] phone:-top-[30px] phone:left-[150px] phone:right-auto phone:w-[46px]"
                   />
                 )}
                 {i === 3 && (
@@ -217,9 +226,16 @@ function PlanSpread() {
       <Page side="left">
         <Chunk i={0}>
           <h1 className="sr-only">{sections[1].name}</h1>
-          <h2 className={pageTitle}>
-            Current status
-          </h2>
+          <header className="relative">
+            <h2 className={pageTitle}>
+              Current status
+            </h2>
+            {/* "This is fine": 48 ads in a year, only 4 in the last 30 days. */}
+            <Sticker
+              src={thisIsFine}
+              className="-top-[24px] left-[374px] w-[104px] rotate-[-3deg] phone:-top-[16px] phone:left-[236px] phone:w-[96px]"
+            />
+          </header>
           <ol className="mt-[16px] flex flex-col gap-[12px]">
             {adsToday.map((ad, i) => (
               <Line
@@ -244,7 +260,7 @@ function PlanSpread() {
             {/* The real Mr Bean exam-copying frame, the right way round, beside the heading and clear of the text. */}
             <Sticker
               src={bean}
-              className="-top-[14px] left-[386px] w-[90px] rotate-[4deg] phone:left-[258px] phone:w-[80px]"
+              className="-top-[14px] left-[386px] w-[90px] rotate-[4deg] phone:-top-[24px] phone:left-[274px] phone:w-[64px]"
             />
           </header>
           <Rivals list={[0, 1]} className="mt-[16px]" />
@@ -283,10 +299,50 @@ function PlanSpread() {
               </Line>
             ))}
           </ol>
+          {/* Drake: no to paying no one, yes to paying creators to build. In the blank corner under the lines. */}
+          <Sticker
+            src={drake}
+            className="right-[4px] top-full -mt-[14px] w-[134px] rotate-[-2deg] phone:top-auto phone:bottom-[34px] phone:mt-0"
+          />
         </Chunk>
         <TurnPage />
       </Page>
     </Spread>
+  );
+}
+
+/** A numbered line in the user's own voice, set in the handwriting font. */
+function Said({ n, children, below }: { n: number; children: ReactNode; below?: ReactNode }) {
+  return (
+    <li className="relative flex gap-[6px]">
+      <span aria-hidden className="w-[14px] shrink-0 pt-[3px] font-marker text-[20px] leading-none text-marker">
+        {n}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-pretty font-hand text-[23px] leading-[1.15] phone:text-[22px]">{children}</p>
+        {below}
+      </div>
+    </li>
+  );
+}
+
+/** A small round face sticker standing in for a word, optionally crossed out in red marker. */
+function Face({ src, name, crossed }: { src: StaticImageData; name: string; crossed?: boolean }) {
+  return (
+    <span className="relative mx-[2px] inline-block align-[-0.4em]">
+      <Image
+        src={src}
+        alt={name}
+        title={name}
+        sizes="40px"
+        className="block h-[36px] w-[36px] drop-shadow-[0_2px_3px_rgb(0_0_0/0.3)]"
+      />
+      {crossed && (
+        <svg aria-hidden viewBox="0 0 40 40" className="absolute -left-[3px] -top-[3px] h-[42px] w-[42px] text-marker">
+          <path d="M7 7 L33 34 M34 6 L6 33" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+        </svg>
+      )}
+    </span>
   );
 }
 
@@ -302,6 +358,11 @@ function ContentSpread() {
         {/* Its own phone page; on a laptop it sits under the funnel. */}
         <Chunk i={1}>
           <h2 className={pageTitle}>Experiments I want to run</h2>
+          {/* "Challenge accepted" for the monthly fun challenge, in the blank strip under it. */}
+          <Sticker
+            src={challenge}
+            className="-bottom-[22px] right-[48px] w-[118px] rotate-[3deg] phone:bottom-[28px] phone:right-[8px]"
+          />
           {/* Set one size smaller, like the Day 1 fixes, so it fits under the funnel. */}
           <ol className="mt-[6px] flex flex-col gap-[5px]">
             {experiments.map((e, i) => (
@@ -323,8 +384,58 @@ function ContentSpread() {
           </ol>
         </Chunk>
       </Page>
-      {/* Empty: the experiments sit under the funnel. */}
       <Page side="right">
+        <Chunk i={2}>
+          <h2 className={pageTitle}>Why me</h2>
+          <ol className="mt-[14px] flex flex-col gap-[12px]">
+            <Said
+              n={1}
+              below={
+                // A Minecraft world in Hardcore (the red heart, "Hardcore (0 days)"), stuck on under the line.
+                <Image
+                  src={hardcore}
+                  alt="Minecraft world in Hardcore mode"
+                  sizes="220px"
+                  className="mt-[8px] h-auto w-[196px] rotate-[-2deg] drop-shadow-[0_4px_6px_rgb(0_0_0/0.28)] phone:w-[180px]"
+                />
+              }
+            >
+              Apart from high agency, I&rsquo;m <Hint why={delusionalOptimism}>delusionally optimistic</Hint>
+            </Said>
+            <Said n={2}>
+              I want to work towards the <Face src={vision} name="Vision" />, not{" "}
+              <Face src={ultron} name="Ultron" crossed />, you get it, right?
+            </Said>
+            <Said
+              n={3}
+              below={
+                <Sticker src={ironic} className="right-[8px] top-[30px] w-[96px] rotate-[3deg] phone:top-[64px] phone:w-[86px]" />
+              }
+            >
+              Instead of telling, I run it small first, then write it up (ironic, I mostly wrote here)
+            </Said>
+          </ol>
+        </Chunk>
+        <Chunk i={3}>
+          <h2 className={pageTitle}>Questions I have</h2>
+          <div className="mt-[12px] grid grid-cols-2 gap-x-[22px] phone:grid-cols-1 phone:gap-y-[16px]">
+            {teamQuestions.map((t) => (
+              <section key={t.team}>
+                <h3 className="font-hand text-[21px] font-bold leading-none">{t.team}</h3>
+                <ol className="mt-[6px] flex flex-col gap-[6px]">
+                  {t.questions.map((q, i) => (
+                    <li key={q} className={cn("flex gap-[6px]", tightLine)}>
+                      <span aria-hidden className="w-[12px] shrink-0 font-marker text-[16px] text-marker">
+                        {i + 1}
+                      </span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        </Chunk>
         <TurnPage />
       </Page>
     </Spread>

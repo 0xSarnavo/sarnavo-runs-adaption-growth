@@ -1,13 +1,10 @@
 /**
- * A static, inert copy of the notebook's page content, for the turning sheet and the
- * covers' inner faces. Hidden routes and ids are dropped; the `snapshot` class (globals.css)
- * freezes content animations at their end state.
+ * A static, inert copy of a spread's content, for the covers' inner faces (and the unused
+ * components/book-turn.tsx). Ids are dropped; the `snapshot` class (globals.css) freezes
+ * animations and transitions on the copy.
  */
 export function cloneContent(el: HTMLElement) {
   const copy = el.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll<HTMLElement>("[style]").forEach((n) => {
-    if (n.style.display === "none") n.remove();
-  });
   copy.removeAttribute("id");
   copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
   copy.setAttribute("inert", "");

@@ -2,7 +2,7 @@
 
 import { animate, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { cloneContent, fillSlots } from "@/lib/clone";
+import { cloneContent } from "@/lib/clone";
 
 export type Stage = "front" | "open" | "back";
 type Cover = "front" | "back";
@@ -71,7 +71,13 @@ export function useCovers({
     backAngle.set(backTarget);
   }, [moving, frontTarget, backTarget, frontAngle, backAngle]);
 
-  const getPage = useEffectEvent(page);
+  // Copy the page showing onto the swinging cover's inner face. Phones hide that copy (their
+  // cover's inside is an endpaper), so they skip it.
+  const fillReplica = useEffectEvent((slot: HTMLDivElement | null) => {
+    if (single || !slot) return;
+    const content = page();
+    if (content) slot.replaceChildren(cloneContent(content));
+  });
   const landed = useEffectEvent(() => {
     busy.current = false;
     setMoving(null);
@@ -85,9 +91,7 @@ export function useCovers({
     const isFront = moving === "front";
     const angle = isFront ? frontAngle : backAngle;
     const target = isFront ? frontTarget : backTarget;
-    const slot = isFront ? frontReplica.current : backReplica.current;
-    const content = getPage();
-    if (slot && content) fillSlots([slot], cloneContent(content));
+    fillReplica(isFront ? frontReplica.current : backReplica.current);
 
     let live = true;
     const from = angle.get();

@@ -20,7 +20,7 @@ import { StickyNotes } from "@/components/sticky-notes";
 import { useCovers, type Stage } from "@/components/use-covers";
 import { cn } from "@/lib/cn";
 import { sections } from "@/lib/content";
-import { isSinglePage, PORTRAIT, Turner, type Pos } from "@/lib/turner";
+import { isSinglePage, PORTRAIT, Turner, type Pos, type TurnerHooks } from "@/lib/turner";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 
 // Phone page numbers run across all sections; this is where each section starts.
@@ -75,23 +75,28 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
   const shadeStripRef = useRef<HTMLDivElement>(null);
 
   // When a turn changes the open page: show it, and put its section in the URL (not for
-  // pages flipped past on the way to a bookmark).
-  const lastPushed = useRef<string | null>(null);
-  const onCommit = useRef<(to: Pos, passing: boolean) => void>(() => {});
+  // pages flipped past on the way to a bookmark). `url` is the path last asked for: the address
+  // bar only catches up once the router's transition lands, so it can't be compared against.
+  // A press that waited for a page to land is replayed through go().
+  const url = useRef(pathname);
+  const hooks = useRef<TurnerHooks>({ commit: () => {}, replay: () => {} });
   useLayoutEffect(() => {
-    onCommit.current = (to, passing) => {
-      setPos(to);
-      if (passing) return;
-      const href = sections[to.spread].href;
-      if (href !== window.location.pathname) {
-        lastPushed.current = href;
-        router.push(href, { scroll: false });
-      }
+    hooks.current = {
+      commit: (to, passing) => {
+        setPos(to);
+        if (passing) return;
+        const href = sections[to.spread].href;
+        if (href !== url.current) {
+          url.current = href;
+          router.push(href, { scroll: false });
+        }
+      },
+      replay: (step) => go(step),
     };
   });
 
   const turnerRef = useRef<Turner | null>(null);
-  if (turnerRef.current === null) turnerRef.current = new Turner(pos, pageCounts, onCommit);
+  if (turnerRef.current === null) turnerRef.current = new Turner(pos, pageCounts, hooks);
 
   useLayoutEffect(() => {
     const turner = turnerRef.current;
@@ -122,7 +127,8 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     if (stage !== "open") turnerRef.current?.finish();
   }, [stage]);
 
-  // Covers: the closed cover lifts under the mouse; input during a swing replays when it lands.
+  // Covers: the closed cover lifts under the mouse. A key, pager button or tap during a swing
+  // replays when it lands; dragging or lifting a page waits until then (canTurn).
   const [coverHover, setCoverHover] = useState(false);
   const covers = useCovers({
     stage,
@@ -176,16 +182,18 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     if (stage !== "open") setStage("open");
   }
 
-  // The URL changed from outside the book (back and forward buttons): turn to that section.
-  const onPath = useEffectEvent((path: string) => {
-    if (lastPushed.current) {
-      if (path === lastPushed.current) lastPushed.current = null;
-      return;
-    }
+  // The back and forward buttons: turn to the section in the URL. (Every other URL change is the
+  // book's own push.)
+  const onHistory = useEffectEvent(() => {
+    const path = window.location.pathname;
+    url.current = path;
     const i = sections.findIndex((s) => s.href === path);
     if (i >= 0 && i !== turnerRef.current?.pos.spread) jumpTo(i);
   });
-  useEffect(() => onPath(pathname), [pathname]);
+  useEffect(() => {
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
+  }, []);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "ArrowRight") go(1);
@@ -198,19 +206,23 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
 
   // Pointer: drag or swipe a page, tap near an edge, or lift the corner under the mouse.
   // Pressing on a corner folds it up; the pointer is held so letting go anywhere sets it down.
+  // Pages move under the pointer only with the book open and its covers still.
+  const canTurn = stage === "open" && !covers.moving && !reduceMotion;
   function pointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0 || (e.target as HTMLElement).closest("a, button")) return;
-    if (turnerRef.current?.down(e, stage === "open" && !reduceMotion)) e.currentTarget.setPointerCapture(e.pointerId);
+    if (turnerRef.current?.down(e, canTurn)) e.currentTarget.setPointerCapture(e.pointerId);
   }
   function pointerMove(e: PointerEvent<HTMLDivElement>) {
     const turner = turnerRef.current;
     if (!turner) return;
     if (e.buttons === 0) {
+      // No button held: a drag still going was let go off the book.
+      turner.dropStale(e.pointerId);
       tilt(e);
-      if (finePointer && e.pointerType === "mouse" && stage === "open" && !reduceMotion) turner.hover(e);
+      if (finePointer && e.pointerType === "mouse" && canTurn) turner.hover(e);
       return;
     }
-    if (turner.move(e, stage === "open" && !reduceMotion)) {
+    if (turner.move(e, canTurn)) {
       e.currentTarget.setPointerCapture(e.pointerId);
       untilt();
     }
@@ -355,6 +367,7 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
                 }}
                 replica={covers.frontReplica}
                 onHover={(on) => setCoverHover(on && finePointer)}
+                fades={single}
               >
                 <div className="absolute inset-y-[14px] left-0 right-[14px]">
                   <StickyNotes items={behind} current={pos.spread} onPick={tabClick} copy />

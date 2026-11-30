@@ -17,15 +17,28 @@ export function facing(deg: number, hinge: Hinge): [front: number, back: number]
   return [c, -c];
 }
 
+/** Shadow is a warm umber rather than black, so paper and leather dim without going grey. */
+export const SHADOW_RGB = "rgb(38 22 10)";
+export const LIGHT_RGB = "rgb(255 248 235)";
+
+/** Brightness of a face whose normal makes cosine `c` with the light, relative to lying flat. */
+const relit = (c: number) => (AMBIENT + (1 - AMBIENT) * Math.max(0, c)) / FLAT;
+
 /**
- * Overlay colour that relights a face whose normal makes cosine `c` with the light. Shadow
- * is a warm umber rather than black, so paper and leather dim without going grey.
+ * How strongly to wash a face in shadow and in light (one of them is always 0), for overlays
+ * of those two colours whose opacity follows the face's angle.
  */
+export function shadeLevels(c: number): [shadow: number, light: number] {
+  const r = relit(c);
+  return r < 1 ? [Math.min(0.34, (1 - r) * 0.6), 0] : [0, Math.min(0.18, (r - 1) * 1.5)];
+}
+
+/** The same relighting as one overlay colour (components/book-turn.tsx). */
 export function shade(c: number) {
-  const r = (AMBIENT + (1 - AMBIENT) * Math.max(0, c)) / FLAT;
-  return r < 1
-    ? `rgb(38 22 10 / ${Math.min(0.34, (1 - r) * 0.6).toFixed(3)})`
-    : `rgb(255 248 235 / ${Math.min(0.18, (r - 1) * 1.5).toFixed(3)})`;
+  const [shadow, light] = shadeLevels(c);
+  return relit(c) < 1
+    ? `rgb(38 22 10 / ${shadow.toFixed(3)})`
+    : `rgb(255 248 235 / ${light.toFixed(3)})`;
 }
 
 /**

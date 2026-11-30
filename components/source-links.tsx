@@ -58,14 +58,36 @@ function Out({ href, className, children }: { href: string; className?: string; 
  */
 function LinkBox({ links, children }: { links: Exclude<Source, string>; children: ReactNode }) {
   const { open, setOpen, box } = useTapOpen();
+  // Near the bottom of the paper the box would be cut off, so it opens upward instead.
+  const [up, setUp] = useState(false);
+  const place = () => {
+    const words = box.current;
+    if (!words) return;
+    const paper = words.closest(".book-pages") ?? document.documentElement;
+    const room = paper.getBoundingClientRect().bottom - words.getBoundingClientRect().bottom;
+    setUp(room < links.length * 24 + 28);
+  };
 
   return (
-    <span ref={box} className="group relative inline-block" onMouseLeave={() => setOpen(false)}>
-      <button type="button" onClick={() => setOpen((o) => !o)} className="outline-none">
+    <span ref={box} className="group relative inline-block" onMouseEnter={place} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        onClick={() => {
+          place();
+          setOpen((o) => !o);
+        }}
+        className="outline-none"
+      >
         {children}
         <Arrow />
       </button>
-      <span className={`${open ? "block" : "hidden"} absolute left-0 top-full z-30 pt-[4px] group-hover:block`}>
+      <span
+        className={cn(
+          open ? "block" : "hidden",
+          up ? "bottom-full pb-[4px]" : "top-full pt-[4px]",
+          "absolute left-0 z-30 group-hover:block",
+        )}
+      >
         <span className={cn(card, "flex max-w-[310px] flex-col gap-[5px]")}>
           {links.map((link) => (
             <Out key={link.href} href={link.href}>

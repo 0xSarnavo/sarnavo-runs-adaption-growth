@@ -1,5 +1,7 @@
 "use client";
 
+// Currently unused (lib/turner.ts draws the page turns); kept on purpose.
+
 import { animate } from "motion/react";
 import { useEffectEvent, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { cloneContent, fillSlots } from "@/lib/clone";

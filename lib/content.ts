@@ -15,7 +15,7 @@ export const site = {
 export const sections: { href: string; name: string; pages: number; tab?: string }[] = [
   { href: "/", name: "What I found", pages: 4, tab: "Day 1 Fixes" },
   { href: "/plan", name: "What I'll do", pages: 6, tab: "Paid Ads" },
-  { href: "/content", name: "Funnel", pages: 2, tab: "Funnel" },
+  { href: "/content", name: "Funnel", pages: 4, tab: "Funnel" },
 ];
 
 // Spread 1, left: what Adaption already does well.
@@ -210,6 +210,10 @@ export const creatorMarketing = [
     label: "What we should do",
     line: "pay creators to build something real with Adaption, in credits plus ad spend, then run the best posts as ads",
   },
+  {
+    label: "Creator suggestions",
+    line: "[{x}](suggestX), [{linkedin}](suggestLinkedIn), [{youtube}](suggestYouTube)",
+  },
 ];
 
 // Spread 3, left: how it comes together. We can't make all the content, so the ads run on what
@@ -261,6 +265,30 @@ export const experiments = [
   },
 ];
 
+// Spread 3, right: why me (the user's points, 30 Nov 2026), then questions for the two teams.
+/** Shown on hover over "delusionally optimistic", in the user's words. */
+export const delusionalOptimism =
+  "holding massive, seemingly unrealistic goals and believing in your ability to achieve them long before you have proof or conventional resources";
+
+export const teamQuestions = [
+  {
+    team: "Marketing team",
+    questions: [
+      "What do you want to offload? I see good openings in community, content and programs, but what's the biggest issue to fix right now?",
+      "Apart from paid ads, what else do you have in mind?",
+      "Which of these plans would you put first?",
+    ],
+  },
+  {
+    team: "Platform team",
+    questions: [
+      "Where in the platform do people drop off?",
+      "Which features get used most, and which do you need users to test more?",
+      "Are PostHog and the tracking pipeline set up: where people come from, sign-up, drop-off, buying?",
+    ],
+  },
+];
+
 const googleAds = (id: string) => `https://adstransparency.google.com/advertiser/${id}?region=anywhere`;
 const linkedinAds = (id: string) => `https://www.linkedin.com/ad-library/search?companyIds=${id}`;
 
@@ -293,5 +321,28 @@ export const sources: Record<string, Source> = {
     { label: "27 Nov, Fireworks events at re:Invent", href: "https://x.com/svpino/status/2126331461787943246" },
   ],
   neuralNine: "https://www.youtube.com/watch?v=nMVFSVIXIBc",
+  // Creator suggestions: the top five per platform in the influencer plan's ranking
+  // (research/adaption-influencer-ugc-plan.md), shown on hover as name and followers on that platform.
+  suggestX: [
+    { label: "Santiago Valdarrama, 457K", href: "https://x.com/svpino" },
+    { label: "Akshay Pachaar, 293K", href: "https://x.com/akshay_pachaar" },
+    { label: "Avi Chawla, 81K", href: "https://x.com/_avichawla" },
+    { label: "Piyush Garg, 39K", href: "https://x.com/piyushgarg_dev" },
+    { label: "Sam Witteveen, 23K", href: "https://x.com/Sam_Witteveen" },
+  ],
+  suggestLinkedIn: [
+    { label: "Santiago Valdarrama, 124K", href: "https://www.linkedin.com/in/svpino" },
+    { label: "Krish Naik, 416K", href: "https://www.linkedin.com/in/naikkrish" },
+    { label: "Dhaval Patel, 254K", href: "https://www.linkedin.com/in/dhavalsays" },
+    { label: "Aurimas Gri\u010di\u016bnas, 191K", href: "https://www.linkedin.com/in/aurimas-griciunas" },
+    { label: "Aishwarya Naresh Reganti, 134K", href: "https://www.linkedin.com/in/areganti" },
+  ],
+  suggestYouTube: [
+    { label: "Krish Naik, 1.54M", href: "https://www.youtube.com/@krishnaik06" },
+    { label: "codebasics, 1.59M", href: "https://www.youtube.com/@codebasics" },
+    { label: "CampusX, 784K", href: "https://www.youtube.com/@campusx-official" },
+    { label: "Piyush Garg, 430K", href: "https://www.youtube.com/@piyushgargdev" },
+    { label: "Sam Witteveen, 144K", href: "https://www.youtube.com/@samwitteveenai" },
+  ],
   juliaTurc: "https://www.youtube.com/watch?v=ug9el1OGGEw",
 };

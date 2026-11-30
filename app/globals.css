@@ -9,11 +9,9 @@
   --foreground: #f5f5f5;
   --ink: #26221d;
   --ink-soft: #6a6257;
-  --pink: #f39bbf;
   --mustard: #e0a40c;
   --marker: #e0443b;
   --sky: #9fd3f0;
-  --note: #fbe68b;
   /* Cardstock index tabs. */
   --tab-1: #c98f93;
   --tab-2: #c99a4d;
@@ -28,11 +26,9 @@
   --color-foreground: var(--foreground);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-pink: var(--pink);
   --color-mustard: var(--mustard);
   --color-marker: var(--marker);
   --color-sky: var(--sky);
-  --color-note: var(--note);
   --color-tab-1: var(--tab-1);
   --color-tab-2: var(--tab-2);
   --color-tab-3: var(--tab-3);
@@ -40,7 +36,6 @@
   --font-pen: var(--font-patrick-hand);
   --font-marker: var(--font-permanent-marker);
   --font-script: var(--font-sacramento);
-  --font-retro: var(--font-yellowtail);
 }
 
 html {
@@ -511,100 +506,12 @@ body {
   content: none;
 }
 
-/* Phones fade the open cover as it passes the binding (--fade comes from its angle), so it
-   doesn't hang off the side of the screen on wider portrait screens. */
-@media (orientation: portrait) {
-  .cover-face {
-    opacity: var(--fade, 1);
-  }
-}
-
-/* A frozen copy of a page (on a cover's inner face, or a turning sheet): content shows as it
-   ends up, with no animation replaying on the copy. */
+/* A frozen copy of a page (on a cover's inner face): content shows as it ends up, with no
+   animation or transition replaying on the copy. */
 .snapshot,
 .snapshot * {
   animation: none !important;
   transition: none !important;
-}
-
-.snapshot .draw path {
-  stroke-dashoffset: 0;
-}
-
-/* ---------- Content animations (for page content added later) ---------- */
-/* They run on the pages showing (the book marks them [data-live]) and replay each time a
-   page comes back into view, including while it's being uncovered by a turn. */
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-  60% {
-    opacity: 1;
-    scale: 1.06;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.35;
-    scale: 0.7;
-  }
-  50% {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
-@keyframes write {
-  from {
-    clip-path: inset(-20% 100% -20% -5%);
-  }
-  to {
-    clip-path: inset(-20% -5% -20% -5%);
-  }
-}
-
-[data-live] .pop {
-  animation: pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
-  animation-delay: var(--d, 0s);
-}
-
-.draw path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-[data-live] .draw path {
-  animation: draw 0.7s ease-out forwards;
-  animation-delay: var(--d, 0.3s);
-}
-
-[data-live] .draw path + path {
-  animation-duration: 0.25s;
-  animation-delay: calc(var(--d, 0.3s) + 0.65s);
-}
-
-[data-live] .twinkle {
-  animation: twinkle 2.6s ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
-
-[data-live] .write {
-  animation: write 0.9s ease-out both;
-  animation-delay: var(--d, 0s);
 }
 
 /* The small tilted arrow after a linked word (components/source-links.tsx). An inline box around a
@@ -614,14 +521,4 @@ body {
   padding-left: 0.44em;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 7.5 7.5 2.5M3.5 2.5h4v4' fill='none' stroke='%23e0443b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     no-repeat right 0 top 0.12em / 0.42em 0.42em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-live] :is(.pop, .twinkle, .write, .draw path) {
-    animation: none;
-  }
-
-  .draw path {
-    stroke-dasharray: none;
-  }
 }
