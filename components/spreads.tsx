@@ -2,11 +2,13 @@ import Image, { type StaticImageData } from "next/image";
 import { Fragment, type ReactNode } from "react";
 import bean from "@/assets/stickers/bean.png";
 import challenge from "@/assets/stickers/challenge-wide.png";
+import chefsKiss from "@/assets/stickers/chefs-kiss.png";
 import drake from "@/assets/stickers/drake-wide.png";
 import fixes from "@/assets/stickers/fixes.png";
+import hackerman from "@/assets/stickers/hackerman.png";
 import hardcore from "@/assets/stickers/hardcore.png";
-import ironic from "@/assets/stickers/ironic.png";
 import magnifier from "@/assets/stickers/magnifier.png";
+import palpatine from "@/assets/stickers/palpatine.png";
 import planes from "@/assets/stickers/planes.png";
 import thisIsFine from "@/assets/stickers/this-is-fine.png";
 import ultron from "@/assets/stickers/ultron.png";
@@ -326,19 +328,20 @@ function Said({ n, children, below }: { n: number; children: ReactNode; below?: 
   );
 }
 
-/** A small round face sticker standing in for a word, optionally crossed out in red marker. */
+/** A small die-cut face sticker standing in for a word, optionally crossed out in red marker. */
 function Face({ src, name, crossed }: { src: StaticImageData; name: string; crossed?: boolean }) {
   return (
-    <span className="relative mx-[2px] inline-block align-[-0.4em]">
+    // The negative margin lets the sticker overhang the line spacing instead of stretching the line.
+    <span className="relative -my-[7px] mx-[2px] inline-block align-[-0.45em]">
       <Image
         src={src}
         alt={name}
         title={name}
-        sizes="40px"
-        className="block h-[36px] w-[36px] drop-shadow-[0_2px_3px_rgb(0_0_0/0.3)]"
+        sizes="60px"
+        className="block h-[40px] w-auto drop-shadow-[0_2px_3px_rgb(0_0_0/0.3)]"
       />
       {crossed && (
-        <svg aria-hidden viewBox="0 0 40 40" className="absolute -left-[3px] -top-[3px] h-[42px] w-[42px] text-marker">
+        <svg aria-hidden viewBox="0 0 40 40" className="absolute left-[-6%] top-[-4%] h-[108%] w-[112%] text-marker">
           <path d="M7 7 L33 34 M34 6 L6 33" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
         </svg>
       )}
@@ -387,36 +390,41 @@ function ContentSpread() {
       <Page side="right">
         <Chunk i={2}>
           <h2 className={pageTitle}>Why me</h2>
-          <ol className="mt-[14px] flex flex-col gap-[12px]">
-            <Said
-              n={1}
-              below={
-                // A Minecraft world in Hardcore (the red heart, "Hardcore (0 days)"), stuck on under the line.
-                <Image
-                  src={hardcore}
-                  alt="Minecraft world in Hardcore mode"
-                  sizes="220px"
-                  className="mt-[8px] h-auto w-[196px] rotate-[-2deg] drop-shadow-[0_4px_6px_rgb(0_0_0/0.28)] phone:w-[180px]"
-                />
-              }
-            >
+          <ol className="mt-[14px] flex flex-col gap-[10px]">
+            <Said n={1}>
               Apart from high agency, I&rsquo;m <Hint why={delusionalOptimism}>delusionally optimistic</Hint>
+              {/* Minecraft's red Hardcore label with its heart, as a word sticker. */}
+              <Image
+                src={hardcore}
+                alt="Minecraft: Hardcore"
+                sizes="140px"
+                className="ml-[8px] inline-block h-[30px] w-auto rotate-[-3deg] align-[-0.3em] drop-shadow-[0_3px_4px_rgb(0_0_0/0.28)]"
+              />
             </Said>
             <Said n={2}>
               I want to work towards the <Face src={vision} name="Vision" />, not{" "}
               <Face src={ultron} name="Ultron" crossed />, you get it, right?
             </Said>
-            <Said
-              n={3}
-              below={
-                <Sticker src={ironic} className="right-[8px] top-[30px] w-[96px] rotate-[3deg] phone:top-[64px] phone:w-[86px]" />
-              }
-            >
-              Instead of telling, I run it small first, then write it up (ironic, I mostly wrote here)
+            <Said n={3}>
+              Instead of telling, I run it small first, then write it up (ironic <Face src={palpatine} name="Ironic." />, I
+              mostly wrote here)
             </Said>
           </ol>
         </Chunk>
+        {/* Its own phone page; on a laptop it runs on under points 1–3. */}
         <Chunk i={3}>
+          <ol start={4} className="flex flex-col gap-[10px]">
+            <Said n={4}>
+              As an engineer <Face src={hackerman} name="Hackerman" />, I build systems around what works, I know how
+              engineers&rsquo; minds work, so I show them what they want
+            </Said>
+            <Said n={5}>
+              I have taste <Face src={chefsKiss} name="Chef's kiss" /> in an era of AI slop, without it you&rsquo;re no
+              different from everyone else
+            </Said>
+          </ol>
+        </Chunk>
+        <Chunk i={4}>
           <h2 className={pageTitle}>Questions I have</h2>
           <div className="mt-[12px] grid grid-cols-2 gap-x-[22px] phone:grid-cols-1 phone:gap-y-[16px]">
             {teamQuestions.map((t) => (

@@ -93,7 +93,7 @@ export function Funnel({ className }: { className?: string }) {
           Count only: active after 7 days
         </p>
         <p className="mt-[10px] text-center font-hand text-[19px] font-bold leading-none">
-          <Circled text={funnelGoal} word="$1M" />
+          <Circled text={funnelGoal} word="$1M ARR" />
         </p>
         {/* "Shut up and take my money" beside the $1M pipeline goal, in the blank space right of the pill. */}
         <Image

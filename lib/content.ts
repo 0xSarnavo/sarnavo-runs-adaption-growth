@@ -15,7 +15,7 @@ export const site = {
 export const sections: { href: string; name: string; pages: number; tab?: string }[] = [
   { href: "/", name: "What I found", pages: 4, tab: "Day 1 Fixes" },
   { href: "/plan", name: "What I'll do", pages: 6, tab: "Paid Ads" },
-  { href: "/content", name: "Funnel", pages: 4, tab: "Funnel" },
+  { href: "/content", name: "Funnel", pages: 5, tab: "Funnel" },
 ];
 
 // Spread 1, left: what Adaption already does well.
