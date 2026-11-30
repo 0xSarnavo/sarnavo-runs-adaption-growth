@@ -36,6 +36,8 @@ export function serveDoc(request: NextRequest, doc: string, body: string, type =
           agent: agent ?? "other",
           is_ai: agent !== null,
           ref: url.searchParams.get("ref"),
+          // A personal link's code, when someone pasted their link into an assistant.
+          link: url.searchParams.get("r"),
           // proxy.ts sends AI agents that opened a page here; `via` is the page they asked for.
           via: url.searchParams.get("via"),
           user_agent: userAgent,

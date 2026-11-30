@@ -177,6 +177,11 @@ export function Tour({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
+  // While the tour runs, the book ignores the reader's mouse and keys (globals.css, book.tsx).
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-touring", mode === "tour");
+  }, [mode]);
+
   // Esc leaves the tour, Space pauses it.
   useEffect(() => {
     if (mode !== "tour") return;
@@ -228,6 +233,22 @@ export function Tour({ children }: { children: ReactNode }) {
     audio.current?.pause();
     aim(1, 0, 0);
     setMode(next);
+    if (mode === "tour") void backToStart(run.current);
+  }
+
+  /**
+   * After the tour, back to the first page: the first sticky note flips there (or opens the book
+   * there). Waits for any turn still landing, then checks it got there and tries once more if not.
+   */
+  async function backToStart(token: number) {
+    await wait(600); // the camera pulls out a little first
+    for (let attempt = 0; attempt < 2 && run.current === token; attempt++) {
+      for (let i = 0; i < 40 && !settled(); i++) await wait(100);
+      const at = position();
+      if (at.spread === 0 && at.chunk === 0 && !frontCoverUp()) return;
+      document.querySelector<HTMLElement>("nav a.note-0")?.click();
+      await wait(1500);
+    }
   }
 
   function togglePause() {
@@ -319,11 +340,23 @@ export function Tour({ children }: { children: ReactNode }) {
               {line < 1 ? <span className="opacity-80">{greeting}. </span> : null}
               {caption}
             </p>
-            <button type="button" onClick={togglePause} aria-label={paused ? "Play" : "Pause"} className="shrink-0 font-hand text-[22px]">
+            <button
+              type="button"
+              onClick={togglePause}
+              aria-label={paused ? "Play" : "Pause"}
+              title={paused ? "Play (Space)" : "Pause (Space)"}
+              className="grid size-[38px] shrink-0 place-items-center rounded-full bg-[#f2ebdd]/15 font-hand text-[18px] hover:bg-[#f2ebdd]/25"
+            >
               {paused ? "▶" : "❚❚"}
             </button>
-            <button type="button" onClick={() => stop("done", "close")} aria-label="End the tour" className="shrink-0 font-hand text-[22px]">
-              &times;
+            <button
+              type="button"
+              onClick={() => stop("done", "close")}
+              title="Exit the tour (Esc)"
+              className="flex h-[38px] shrink-0 items-center gap-[6px] rounded-full bg-[#f2ebdd] px-[14px] font-hand text-[18px] font-bold text-ink hover:bg-white"
+            >
+              <span aria-hidden className="text-[20px] leading-none">&times;</span>
+              Exit<span className="phone:hidden">&nbsp;tour</span>
             </button>
           </div>
         </div>

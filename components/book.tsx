@@ -41,6 +41,9 @@ const REST_TILT = 0.001;
 
 const TurnContext = createContext<(step: 1 | -1) => void>(() => {});
 
+/** The voiceover tour is playing (components/tour.tsx marks <html> data-touring). */
+const touring = () => document.documentElement.hasAttribute("data-touring");
+
 function subscribePortrait(onChange: () => void) {
   const media = window.matchMedia(PORTRAIT);
   media.addEventListener("change", onChange);
@@ -191,7 +194,7 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     if (!settled || reduceMotion) return;
     turnerRef.current?.active();
     const first = setTimeout(() => turnerRef.current?.hint(), 900);
-    const again = setInterval(() => turnerRef.current?.remind(REMIND_MS), 1000);
+    const again = setInterval(() => !touring() && turnerRef.current?.remind(REMIND_MS), 1000);
     return () => {
       clearTimeout(first);
       clearInterval(again);
@@ -222,7 +225,8 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (covers.moving) return;
-    track("tab_clicked", { section: sections[spread].name });
+    // Only a reader's own click counts; the tour opens the book through this note too.
+    if (e.isTrusted) track("tab_clicked", { section: sections[spread].name });
     jumpTo(spread);
     // Tabs stick out of the closed book too: pulling one opens it at that section.
     if (stage !== "open") setStage("open");
@@ -242,6 +246,8 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
   }, []);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
+    // During the voiceover tour the reader's keys are off; the tour turns pages itself (untrusted presses).
+    if (e.isTrusted && touring()) return;
     if (e.key === "ArrowRight") go(1);
     if (e.key === "ArrowLeft") go(-1);
   });
@@ -436,7 +442,7 @@ export function Book({ spreads, children }: { spreads: ReactNode[]; children: Re
             </motion.div>
           </motion.div>
 
-          <div className="absolute inset-x-0 top-full mt-[10px] hidden h-[40px] items-center justify-between px-1 phone:flex">
+          <div data-pager className="absolute inset-x-0 top-full mt-[10px] hidden h-[40px] items-center justify-between px-1 phone:flex">
             <button
               type="button"
               onClick={() => go(-1)}

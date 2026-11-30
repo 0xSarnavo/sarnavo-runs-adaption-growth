@@ -43,13 +43,19 @@ function Arrow() {
   );
 }
 
+/** A link's words for analytics; a logo-only link (Google, LinkedIn) falls back to the logo's name. */
+function linkLabel(a: HTMLAnchorElement) {
+  const words = a.textContent?.replace(/\u2060/g, "").trim();
+  return words || a.querySelector("[aria-label]")?.getAttribute("aria-label") || undefined;
+}
+
 function Out({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noreferrer"
-      onClick={(e) => track("link_clicked", { href, label: e.currentTarget.textContent?.trim() })}
+      onClick={(e) => track("link_clicked", { href, label: linkLabel(e.currentTarget) })}
       className={`outline-none ${className ?? ""}`}
     >
       {children}

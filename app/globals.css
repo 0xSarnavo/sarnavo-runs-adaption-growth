@@ -78,6 +78,13 @@ body {
   transform: none !important;
 }
 
+/* During the voiceover tour the book takes no mouse or touch: no hover tilt, corner lifts, clicks or
+   drags (components/tour.tsx sets data-touring; the book also ignores the reader's keys then). */
+[data-touring] [data-book],
+[data-touring] [data-pager] {
+  pointer-events: none !important;
+}
+
 /* A reload that reopens the book hides it until it's open (lib/book-state.ts). */
 html[data-reopen] .canvas {
   visibility: hidden;
